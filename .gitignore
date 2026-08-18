@@ -1,0 +1,5 @@
+raftkv
+data/
+*.bin
+*.bin.tmp
+__pycache__/
