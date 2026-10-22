@@ -50,6 +50,7 @@ struct NodeStatus {
   bool alive = false;
   size_t keys = 0;
   uint64_t state_digest = 0;  // hash of the key-value contents at last_applied
+  std::string shards;         // slots this group owns, when sharding is on
   uint64_t uptime_ms = 0;
   std::string last_command;
   std::vector<PeerProgress> peers;

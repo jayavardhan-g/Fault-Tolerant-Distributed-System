@@ -222,7 +222,7 @@ void print_usage(const char* program) {
             << "\n           [--profile lan|wifi|slow] [--heartbeat ms] [--rpc-timeout ms]"
             << "\n           [--election-min ms] [--election-max ms] [--quorum-window ms]"
             << "\n           [--client-timeout ms] [--snapshot-every entries] [--no-prevote]"
-            << "\n           [--fault-injection]"
+            << "\n           [--fault-injection] [--shards n --shard-group g]"
             << "\n  " << program << " --client [--config cluster.conf]"
             << "\n\nrun a node, or connect to an existing cluster as a client"
             << "\nuse --profile wifi on a wireless network; all nodes must match\n";
@@ -245,6 +245,8 @@ int main(int argc, char** argv) {
   bool prevote = true;
   bool fault_injection = false;
   bool unsafe_local_reads = false;
+  int shards = 0;
+  int shard_group = 1;
 
   for (int i = 1; i < argc; ++i) {
     const std::string arg = argv[i];
@@ -286,6 +288,10 @@ int main(int argc, char** argv) {
       timing.client_timeout_ms = std::atoi(argv[++i]);
     } else if (arg == "--fault-injection") {
       fault_injection = true;
+    } else if (arg == "--shards" && i + 1 < argc) {
+      shards = std::atoi(argv[++i]);
+    } else if (arg == "--shard-group" && i + 1 < argc) {
+      shard_group = std::atoi(argv[++i]);
     } else if (arg == "--unsafe-local-reads") {
       unsafe_local_reads = true;  // test only: see RaftNode::set_unsafe_local_reads
     } else if (arg == "--no-prevote") {
@@ -345,7 +351,8 @@ int main(int argc, char** argv) {
   for (const std::string& note : timing_notes) std::cout << "note: " << note << "\n";
 
   Storage storage(data_dir + "/raft_node_" + std::to_string(id) + ".bin");
-  StateMachine kv;
+  // Every node of one replica group must agree on --shards and --shard-group.
+  StateMachine kv(shards, shard_group);
   // With --fault-injection every RPC between nodes goes through a layer that
   // can drop, delay or partition it on command (FAULT messages); see fault.h.
   TcpTransport tcp(id, cluster);

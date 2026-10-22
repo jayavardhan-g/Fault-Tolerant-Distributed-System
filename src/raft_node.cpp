@@ -5,6 +5,8 @@
 #include <memory>
 #include <sstream>
 
+#include "codec.h"
+
 namespace raft {
 namespace {
 
@@ -38,46 +40,6 @@ std::vector<LogEntry> unpack_entries(const std::string& blob) {
     entries.push_back(std::move(entry));
   }
   return entries;
-}
-
-// Snapshots are binary, but message fields may not contain the separator
-// characters, so they travel hex-encoded.
-std::string to_hex(const std::string& bytes) {
-  static const char* digits = "0123456789abcdef";
-  std::string out;
-  out.reserve(bytes.size() * 2);
-  for (unsigned char c : bytes) {
-    out.push_back(digits[c >> 4]);
-    out.push_back(digits[c & 15]);
-  }
-  return out;
-}
-
-bool from_hex(const std::string& text, std::string& out) {
-  if (text.size() % 2 != 0) return false;
-  auto nibble = [](char c) -> int {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    return -1;
-  };
-  out.clear();
-  out.reserve(text.size() / 2);
-  for (size_t i = 0; i < text.size(); i += 2) {
-    const int hi = nibble(text[i]), lo = nibble(text[i + 1]);
-    if (hi < 0 || lo < 0) return false;
-    out.push_back(static_cast<char>(hi * 16 + lo));
-  }
-  return true;
-}
-
-// FNV-1a, so two replicas can be compared without shipping their whole state.
-uint64_t fnv1a(const std::string& bytes) {
-  uint64_t hash = 1469598103934665603ULL;
-  for (unsigned char c : bytes) {
-    hash ^= c;
-    hash *= 1099511628211ULL;
-  }
-  return hash;
 }
 
 std::string json_escape(const std::string& text) {
@@ -737,6 +699,10 @@ ClientResult RaftNode::submit(const std::string& command, int timeout_ms) {
     result.error = "this write was replaced by a newer leader";
     return result;
   }
+  if (!it->second.second.empty() && it->second.second[0] == kErrorResult) {
+    result.error = it->second.second.substr(1);  // applied, but as a no-op
+    return result;
+  }
   result.ok = true;
   result.value = it->second.second;
   return result;
@@ -1062,7 +1028,8 @@ NodeStatus RaftNode::status() const {
   s.leader_id = leader_id_;
   s.alive = alive_.load();
   s.keys = state_machine_->size();
-  s.state_digest = fnv1a(state_machine_->serialize());
+  s.shards = state_machine_->owned_shards();
+  s.state_digest = fnv1a64(state_machine_->serialize());
   s.last_command = last_command_;
   s.uptime_ms = static_cast<uint64_t>(
       std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - started_at_).count());
@@ -1093,6 +1060,7 @@ std::string RaftNode::status_json() const {
       << ",\"elections_started\":" << s.elections_started
       << ",\"prevotes_started\":" << s.prevotes_started << ",\"voted_for\":" << s.voted_for
       << ",\"leader_id\":" << s.leader_id << ",\"keys\":" << s.keys
+      << ",\"shards\":\"" << s.shards << "\""
       << ",\"state_digest\":\"" << std::hex << s.state_digest << std::dec << "\""
       << ",\"uptime_ms\":" << s.uptime_ms << ",\"is_alive\":" << (s.alive ? "true" : "false")
       << ",\"timing\":\"" << json_escape(timing_.short_summary()) << "\""
