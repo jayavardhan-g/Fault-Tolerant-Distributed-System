@@ -43,6 +43,8 @@ struct NodeStatus {
   uint64_t snapshots_taken = 0;
   uint64_t snapshots_sent = 0;
   uint64_t snapshots_installed = 0;
+  uint64_t elections_started = 0;
+  uint64_t prevotes_started = 0;
   int64_t voted_for = -1;
   int64_t leader_id = -1;
   bool alive = false;
@@ -65,6 +67,7 @@ struct ClientResult {
 constexpr const char* kMsgRequestVote = "RV";
 constexpr const char* kMsgAppendEntries = "AE";
 constexpr const char* kMsgInstallSnapshot = "IS";
+constexpr const char* kMsgPreVote = "PV";
 constexpr const char* kMsgClient = "CLIENT";
 constexpr const char* kMsgStatus = "STATUS";
 
@@ -82,6 +85,11 @@ class RaftNode {
   // Compact the log once this many entries have been applied since the last
   // snapshot. 0 never compacts. Set before start().
   void set_snapshot_threshold(uint64_t entries) { snapshot_threshold_ = entries; }
+
+  // Ask "would you vote for me?" before starting a real election, so a node
+  // that was cut off cannot disrupt a healthy leader when it returns. On by
+  // default. Set before start().
+  void set_prevote(bool enabled) { prevote_ = enabled; }
 
   // Entry point for every inbound message; safe to call from many threads.
   // `peer` is the caller's ip:port, used only for debug output.
@@ -107,6 +115,7 @@ class RaftNode {
   Message handle_request_vote(const Message& request, const std::string& peer);
   Message handle_append_entries(const Message& request, const std::string& peer);
   Message handle_install_snapshot(const Message& request, const std::string& peer);
+  Message handle_pre_vote(const Message& request, const std::string& peer);
   Message handle_client(const Message& request, const std::string& peer);
   void dbg(const std::string& message, debug::Level level = debug::kOn) const;
 
@@ -114,6 +123,7 @@ class RaftNode {
   void replicator_loop(int peer_id);
   void apply_loop();
 
+  void start_pre_vote();
   void start_election();
   void become_follower(uint64_t term, const char* reason);
   void become_leader();
@@ -158,6 +168,10 @@ class RaftNode {
   uint64_t snapshots_taken_ = 0;
   uint64_t snapshots_sent_ = 0;
   uint64_t snapshots_installed_ = 0;
+  bool prevote_ = true;
+  uint64_t prevote_round_ = 0;  // bumped per round so late replies are ignored
+  uint64_t elections_started_ = 0;
+  uint64_t prevotes_started_ = 0;
 
   Role role_ = Role::Follower;
   int64_t leader_id_ = -1;

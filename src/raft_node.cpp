@@ -313,6 +313,61 @@ void RaftNode::maybe_advance_commit() {
   }
 }
 
+// Phase one of an election under pre-vote: ask every peer whether it would
+// vote for us at term+1, without touching our own term. Only if a majority says
+// yes do we run a real election. A node cut off from the cluster therefore
+// never raises its term, and cannot force a healthy leader to step down when
+// it reconnects.
+void RaftNode::start_pre_vote() {
+  if (majority() <= 1) {
+    start_election();
+    return;
+  }
+  const uint64_t round = ++prevote_round_;
+  ++prevotes_started_;
+  leader_id_ = -1;
+  last_heard_ = Clock::now();
+  election_timeout_ = random_election_timeout();
+
+  const uint64_t term = current_term_;
+  Message request{kMsgPreVote,
+                  {std::to_string(term + 1), std::to_string(id_), std::to_string(last_log_index()),
+                   std::to_string(term_at(last_log_index()))}};
+  if (debug::at(debug::kOn)) {
+    dbg("PREVOTE t" + std::to_string(term + 1) + " round " + std::to_string(round));
+  }
+
+  auto grants = std::make_shared<std::atomic<int>>(1);
+  for (const PeerInfo& peer : cluster_) {
+    if (peer.id == id_) continue;
+    const int peer_id = peer.id;
+    std::thread([this, peer_id, request, term, round, grants] {
+      Message reply;
+      if (!transport_->send(peer_id, request, reply, timing_.rpc_timeout_ms)) return;
+      if (reply.type != "PVR") return;
+
+      std::lock_guard<std::mutex> guard(mutex_);
+      const uint64_t reply_term = reply.unum(0);
+      const bool granted = reply.num(1) == 1;
+      if (debug::at(debug::kOn)) {
+        dbg("RECV PVR<-n" + std::to_string(peer_id) + " t" + std::to_string(reply_term) +
+            (granted ? " granted" : " denied"));
+      }
+      if (reply_term > current_term_) {
+        become_follower(reply_term, "pre-vote peer has newer term");
+        persist();
+        return;
+      }
+      // Abandon the round if it was superseded, or a leader turned up meanwhile.
+      if (round != prevote_round_ || role_ != Role::Follower || current_term_ != term ||
+          leader_id_ >= 0 || !granted) {
+        return;
+      }
+      if (++(*grants) == majority()) start_election();
+    }).detach();
+  }
+}
+
 void RaftNode::start_election() {
   if (debug::at(debug::kOn)) {
     const auto silent_for =
@@ -322,6 +377,7 @@ void RaftNode::start_election() {
         "ms");
   }
 
+  ++elections_started_;
   role_ = Role::Candidate;
   ++current_term_;
   voted_for_ = id_;
@@ -411,7 +467,16 @@ void RaftNode::ticker_loop() {
       }
       continue;
     }
-    if (Clock::now() - last_heard_ >= election_timeout_) start_election();
+    if (Clock::now() - last_heard_ >= election_timeout_) {
+      // A stalled candidate also goes back through pre-vote: it may have been
+      // cut off mid-election, and must not keep raising its term out there.
+      if (prevote_) {
+        role_ = Role::Follower;
+        start_pre_vote();
+      } else {
+        start_election();
+      }
+    }
   }
 }
 
@@ -840,6 +905,41 @@ Message RaftNode::handle_append_entries(const Message& request, const std::strin
   return Message{"AER", {std::to_string(current_term_), "1", "0"}};
 }
 
+// Answers "would you vote for this candidate at that term?" without changing
+// any state. Refused while we still hear from a leader: a leader that is alive
+// for us should not be replaced just because one node lost touch with it.
+Message RaftNode::handle_pre_vote(const Message& request, const std::string& peer) {
+  const uint64_t term = request.unum(0);
+  const int64_t candidate = request.num(1);
+  const uint64_t cand_last_index = request.unum(2);
+  const uint64_t cand_last_term = request.unum(3);
+
+  std::lock_guard<std::mutex> guard(mutex_);
+  const uint64_t my_last_index = last_log_index();
+  const uint64_t my_last_term = term_at(my_last_index);
+  const bool up_to_date = cand_last_term > my_last_term ||
+                          (cand_last_term == my_last_term && cand_last_index >= my_last_index);
+  const bool leader_alive =
+      role_ == Role::Leader ||
+      (leader_id_ >= 0 &&
+       Clock::now() - last_heard_ < std::chrono::milliseconds(timing_.election_min_ms));
+
+  std::string reason;
+  if (term < current_term_) {
+    reason = "stale-term " + std::to_string(term) + "<" + std::to_string(current_term_);
+  } else if (leader_alive) {
+    reason = "leader n" + std::to_string(leader_id_) + " is alive";
+  } else if (!up_to_date) {
+    reason = "log-behind";
+  }
+  const bool granted = reason.empty();
+  if (debug::at(debug::kOn)) {
+    dbg("PREVOTE n" + std::to_string(candidate) + " (" + peer + ") t" + std::to_string(term) +
+        (granted ? " YES" : " NO " + reason));
+  }
+  return Message{"PVR", {std::to_string(current_term_), granted ? "1" : "0"}};
+}
+
 Message RaftNode::handle_install_snapshot(const Message& request, const std::string& peer) {
   const uint64_t term = request.unum(0);
   const int64_t leader = request.num(1);
@@ -929,6 +1029,7 @@ Message RaftNode::handle_message(const Message& request, const std::string& peer
   if (request.type == kMsgRequestVote) return handle_request_vote(request, peer);
   if (request.type == kMsgAppendEntries) return handle_append_entries(request, peer);
   if (request.type == kMsgInstallSnapshot) return handle_install_snapshot(request, peer);
+  if (request.type == kMsgPreVote) return handle_pre_vote(request, peer);
   if (request.type == kMsgClient) return handle_client(request, peer);
   if (request.type == kMsgStatus) return Message{"STATUSR", {status_json()}};
   return Message{"ERR", {"unknown message type"}};
@@ -949,6 +1050,8 @@ NodeStatus RaftNode::status() const {
   s.snapshots_taken = snapshots_taken_;
   s.snapshots_sent = snapshots_sent_;
   s.snapshots_installed = snapshots_installed_;
+  s.elections_started = elections_started_;
+  s.prevotes_started = prevotes_started_;
   s.voted_for = voted_for_;
   s.leader_id = leader_id_;
   s.alive = alive_.load();
@@ -980,7 +1083,9 @@ std::string RaftNode::status_json() const {
       << ",\"last_log_term\":" << s.last_log_term << ",\"snapshot_index\":" << s.snapshot_index
       << ",\"log_entries\":" << s.log_entries << ",\"snapshots_taken\":" << s.snapshots_taken
       << ",\"snapshots_sent\":" << s.snapshots_sent
-      << ",\"snapshots_installed\":" << s.snapshots_installed << ",\"voted_for\":" << s.voted_for
+      << ",\"snapshots_installed\":" << s.snapshots_installed
+      << ",\"elections_started\":" << s.elections_started
+      << ",\"prevotes_started\":" << s.prevotes_started << ",\"voted_for\":" << s.voted_for
       << ",\"leader_id\":" << s.leader_id << ",\"keys\":" << s.keys
       << ",\"state_digest\":\"" << std::hex << s.state_digest << std::dec << "\""
       << ",\"uptime_ms\":" << s.uptime_ms << ",\"is_alive\":" << (s.alive ? "true" : "false")
