@@ -98,6 +98,9 @@ def detect_events(previous, current, events):
             add(color, f"node {node_id} is now {now['role']} (term {now['term']})")
         if now["term"] != before["term"]:
             add(MAGENTA, f"node {node_id} term {before['term']} -> {now['term']}")
+        if now.get("snapshots_installed", 0) > before.get("snapshots_installed", 0):
+            add(CYAN, f"node {node_id} installed a snapshot from the leader "
+                      f"(up to index {now.get('snapshot_index', '?')})")
         if now["is_alive"] != before["is_alive"]:
             if now["is_alive"]:
                 add(GREEN, f"node {node_id} revived")
@@ -171,6 +174,12 @@ def render(nodes, statuses, rtts, events, tick):
             lines.append(
                 f"  node {peer['peer_id']}  match {matched:>6}/{head:<6} "
                 f"next {peer['next_index']:<6} [{bar}]  {note}"
+            )
+        if leader_status.get("snapshot_index"):
+            lines.append(
+                f"  {DIM}snapshot at index {leader_status['snapshot_index']}, "
+                f"{leader_status.get('log_entries', '?')} entries since; a follower behind the "
+                f"snapshot is sent it whole{RESET}"
             )
         last_command = leader_status["last_command"] or "(nothing applied yet)"
         lines.append(f"  {DIM}last applied:{RESET} {last_command}")

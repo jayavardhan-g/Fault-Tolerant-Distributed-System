@@ -1,0 +1,5 @@
+zig 0.14.0
+x86_64-windows-gnu: OK, 0 warnings
+x86_64-macos: OK, 0 warnings
+aarch64-macos: OK, 0 warnings
+x86_64-linux-gnu: OK, 0 warnings
