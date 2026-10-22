@@ -158,6 +158,35 @@ class LocalCluster:
             time.sleep(0.2)
         return None
 
+    # --- faults (nodes must run with --fault-injection) -------------------------
+
+    def fault(self, nid, peer="*", block=False, drop=0.0, delay=(0, 0)):
+        try:
+            rpc(*self.addr[nid], ["FAULT", "set", str(peer), "1" if block else "0", str(drop),
+                                  str(delay[0]), str(delay[1])], timeout=1.0)
+            return True
+        except OSError:
+            return False  # node is down; it starts with no rules when restarted
+
+    def partition(self, *groups):
+        """Cuts every link between nodes in different groups. Nodes not listed
+        form one more group of their own."""
+        listed = {n for g in groups for n in g}
+        groups = [set(g) for g in groups] + ([set(self.ids) - listed] if set(self.ids) - listed else [])
+        self.heal()
+        for g in groups:
+            for nid in g:
+                for other in self.ids:
+                    if other not in g:
+                        self.fault(nid, other, block=True)
+
+    def heal(self):
+        for nid in self.ids:
+            try:
+                rpc(*self.addr[nid], ["FAULT", "clear"], timeout=1.0)
+            except OSError:
+                pass
+
     # --- requests --------------------------------------------------------------
 
     def command(self, command, ids=None, wait=15.0):

@@ -681,6 +681,12 @@ ClientResult RaftNode::submit(const std::string& command, int timeout_ms) {
     return result;
   }
 
+  if (unsafe_local_reads_ && command.compare(0, 4, "GET ") == 0) {
+    result.ok = true;
+    result.value = state_machine_->apply(command);
+    return result;
+  }
+
   // Without a majority this write could never commit, so refuse now instead of
   // appending an entry and making the client wait for a timeout.
   if (!has_quorum()) {

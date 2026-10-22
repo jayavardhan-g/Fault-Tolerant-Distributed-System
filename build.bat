@@ -12,7 +12,7 @@ echo compiling with %CXX% ...
 %CXX% -std=c++20 -O2 -pthread -Wall -Wextra -Wno-unused-parameter ^
   -static-libgcc -static-libstdc++ -Iinclude ^
   src\main.cpp src\raft_node.cpp src\storage.cpp src\transport.cpp ^
-  src\state_machine.cpp src\telemetry.cpp ^
+  src\state_machine.cpp src\telemetry.cpp src\fault.cpp ^
   -o raftkv.exe -lws2_32
 
 if errorlevel 1 (

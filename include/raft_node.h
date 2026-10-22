@@ -91,6 +91,12 @@ class RaftNode {
   // default. Set before start().
   void set_prevote(bool enabled) { prevote_ = enabled; }
 
+  // TEST ONLY - deliberately unsafe. A leader answers GET from its own state
+  // machine without going through the log, so a deposed leader that has not
+  // noticed yet serves stale reads. Exists so the linearizability checker can
+  // be shown to catch a real bug.
+  void set_unsafe_local_reads(bool enabled) { unsafe_local_reads_ = enabled; }
+
   // Entry point for every inbound message; safe to call from many threads.
   // `peer` is the caller's ip:port, used only for debug output.
   Message handle_message(const Message& request, const std::string& peer = "");
@@ -169,6 +175,7 @@ class RaftNode {
   uint64_t snapshots_sent_ = 0;
   uint64_t snapshots_installed_ = 0;
   bool prevote_ = true;
+  bool unsafe_local_reads_ = false;
   uint64_t prevote_round_ = 0;  // bumped per round so late replies are ignored
   uint64_t elections_started_ = 0;
   uint64_t prevotes_started_ = 0;

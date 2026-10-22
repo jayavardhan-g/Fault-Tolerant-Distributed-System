@@ -9,6 +9,7 @@
 #include <thread>
 #include <vector>
 
+#include "fault.h"
 #include "logging.h"
 #include "raft_node.h"
 #include "state_machine.h"
@@ -221,6 +222,7 @@ void print_usage(const char* program) {
             << "\n           [--profile lan|wifi|slow] [--heartbeat ms] [--rpc-timeout ms]"
             << "\n           [--election-min ms] [--election-max ms] [--quorum-window ms]"
             << "\n           [--client-timeout ms] [--snapshot-every entries] [--no-prevote]"
+            << "\n           [--fault-injection]"
             << "\n  " << program << " --client [--config cluster.conf]"
             << "\n\nrun a node, or connect to an existing cluster as a client"
             << "\nuse --profile wifi on a wireless network; all nodes must match\n";
@@ -241,6 +243,8 @@ int main(int argc, char** argv) {
   Timing timing;
   long long snapshot_every = 1000;
   bool prevote = true;
+  bool fault_injection = false;
+  bool unsafe_local_reads = false;
 
   for (int i = 1; i < argc; ++i) {
     const std::string arg = argv[i];
@@ -280,6 +284,10 @@ int main(int argc, char** argv) {
       timing.quorum_window_ms = std::atoi(argv[++i]);
     } else if (arg == "--client-timeout" && i + 1 < argc) {
       timing.client_timeout_ms = std::atoi(argv[++i]);
+    } else if (arg == "--fault-injection") {
+      fault_injection = true;
+    } else if (arg == "--unsafe-local-reads") {
+      unsafe_local_reads = true;  // test only: see RaftNode::set_unsafe_local_reads
     } else if (arg == "--no-prevote") {
       prevote = false;
     } else if (arg == "--snapshot-every" && i + 1 < argc) {
@@ -338,10 +346,16 @@ int main(int argc, char** argv) {
 
   Storage storage(data_dir + "/raft_node_" + std::to_string(id) + ".bin");
   StateMachine kv;
-  TcpTransport transport(id, cluster);
+  // With --fault-injection every RPC between nodes goes through a layer that
+  // can drop, delay or partition it on command (FAULT messages); see fault.h.
+  TcpTransport tcp(id, cluster);
+  FaultyTransport faulty(id, cluster, &tcp);
+  Transport& transport = fault_injection ? static_cast<Transport&>(faulty) : tcp;
   RaftNode node(id, cluster, &storage, &kv, &transport, timing);
   node.set_snapshot_threshold(snapshot_every > 0 ? static_cast<uint64_t>(snapshot_every) : 0);
   node.set_prevote(prevote);
+  node.set_unsafe_local_reads(unsafe_local_reads);
+  if (unsafe_local_reads) std::cout << "WARNING: --unsafe-local-reads, reads may be stale\n";
 
   // Load the saved state before the port opens, so no inbound RPC can touch
   // the log before it has been read back from disk.

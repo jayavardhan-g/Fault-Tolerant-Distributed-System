@@ -225,7 +225,9 @@ void TcpTransport::connection_loop(socket_t sock, std::string peer) {
   std::string payload;
   while (running_ && read_frame(sock, payload)) {
     Message reply = handler_(decode_message(payload), peer);
-    if (!write_frame(sock, encode_message(reply))) break;
+    // An empty reply means "say nothing": the fault injector uses it to lose
+    // a message, and the caller sees the connection drop.
+    if (reply.type.empty() || !write_frame(sock, encode_message(reply))) break;
   }
   close_socket(sock);
 }
