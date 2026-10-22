@@ -6,7 +6,7 @@
     "failures": []
   },
   "lossy": {
-    "writes_per_sec": 7.9,
+    "writes_per_sec": 12.4,
     "pass": true,
     "failures": []
   },
@@ -22,9 +22,9 @@
   },
   "prevote_off": {
     "runs": 5,
-    "isolated_term_rise_median": 6,
+    "isolated_term_rise_median": 7,
     "isolated_term_rise_range": [
-      6,
+      5,
       7
     ],
     "leader_deposed": 5,
@@ -40,8 +40,8 @@
     },
     {
       "prevote": false,
-      "isolated_term_rise": 6,
-      "cluster_term_rise": 7,
+      "isolated_term_rise": 5,
+      "cluster_term_rise": 6,
       "leader_deposed": true,
       "converged": true
     },
@@ -54,8 +54,8 @@
     },
     {
       "prevote": false,
-      "isolated_term_rise": 6,
-      "cluster_term_rise": 7,
+      "isolated_term_rise": 7,
+      "cluster_term_rise": 8,
       "leader_deposed": true,
       "converged": true
     },
@@ -68,8 +68,8 @@
     },
     {
       "prevote": false,
-      "isolated_term_rise": 6,
-      "cluster_term_rise": 7,
+      "isolated_term_rise": 7,
+      "cluster_term_rise": 8,
       "leader_deposed": true,
       "converged": true
     },

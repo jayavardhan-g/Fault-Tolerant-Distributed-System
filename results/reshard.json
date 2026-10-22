@@ -1,0 +1,1262 @@
+{
+  "config": {
+    "binary": "data/raftkv-run",
+    "groups": 3,
+    "shards": 16,
+    "keys": 64,
+    "clients": 8,
+    "duration": 25.0,
+    "move_at": 8.0,
+    "min_after": 8.0,
+    "snapshot_every": 200,
+    "move_gap": 0.5,
+    "chaos": false,
+    "unsafe_move": false,
+    "runs": 10,
+    "seed": 1,
+    "base_port": 7601,
+    "work_dir": "/data/jayavardhan/projects/raftkv/data/tmp"
+  },
+  "runs": 10,
+  "passed": 10,
+  "before_ops_per_sec_median": 432.2,
+  "before_p99_ms_median": 33.4,
+  "during_ops_per_sec_median": 616.2,
+  "during_p99_ms_median": 31.75,
+  "after_ops_per_sec_median": 798.15,
+  "after_p99_ms_median": 23.5,
+  "after_over_before_median": 1.86,
+  "slot_unavailable_ms_median": 7.45,
+  "results": [
+    {
+      "seed": 1,
+      "pass": true,
+      "problems": [],
+      "linearizability": "ok",
+      "slots_per_group": {
+        "1": 6,
+        "2": 5,
+        "3": 5
+      },
+      "moves": [
+        {
+          "slot": 15,
+          "from": 1,
+          "to": 2,
+          "cfg": 1,
+          "unavailable_ms": 4.8,
+          "total_ms": 46.7
+        },
+        {
+          "slot": 14,
+          "from": 1,
+          "to": 3,
+          "cfg": 2,
+          "unavailable_ms": 6.6,
+          "total_ms": 50.5
+        },
+        {
+          "slot": 13,
+          "from": 1,
+          "to": 2,
+          "cfg": 3,
+          "unavailable_ms": 7.6,
+          "total_ms": 55.4
+        },
+        {
+          "slot": 12,
+          "from": 1,
+          "to": 3,
+          "cfg": 4,
+          "unavailable_ms": 12.2,
+          "total_ms": 44.4
+        },
+        {
+          "slot": 11,
+          "from": 1,
+          "to": 2,
+          "cfg": 5,
+          "unavailable_ms": 9.9,
+          "total_ms": 42.8
+        },
+        {
+          "slot": 10,
+          "from": 1,
+          "to": 3,
+          "cfg": 6,
+          "unavailable_ms": 7.4,
+          "total_ms": 26.0
+        },
+        {
+          "slot": 9,
+          "from": 1,
+          "to": 2,
+          "cfg": 7,
+          "unavailable_ms": 10.4,
+          "total_ms": 26.5
+        },
+        {
+          "slot": 8,
+          "from": 1,
+          "to": 3,
+          "cfg": 8,
+          "unavailable_ms": 11.0,
+          "total_ms": 48.3
+        },
+        {
+          "slot": 7,
+          "from": 1,
+          "to": 2,
+          "cfg": 9,
+          "unavailable_ms": 11.0,
+          "total_ms": 36.7
+        },
+        {
+          "slot": 6,
+          "from": 1,
+          "to": 3,
+          "cfg": 10,
+          "unavailable_ms": 20.5,
+          "total_ms": 36.4
+        }
+      ],
+      "chaos_events": [],
+      "before": {
+        "seconds": 8.04,
+        "ops_ok": 3552,
+        "ops_per_sec": 441.6,
+        "p50_ms": 17.8,
+        "p99_ms": 31.9,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "during": {
+        "seconds": 4.92,
+        "ops_ok": 3200,
+        "ops_per_sec": 650.8,
+        "p50_ms": 11.5,
+        "p99_ms": 32.1,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "after": {
+        "seconds": 12.05,
+        "ops_ok": 9174,
+        "ops_per_sec": 761.6,
+        "p50_ms": 9.6,
+        "p99_ms": 23.5,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "slot_unavailable_ms_median": 10.15,
+      "slot_unavailable_ms_max": 20.5
+    },
+    {
+      "seed": 2,
+      "pass": true,
+      "problems": [],
+      "linearizability": "ok",
+      "slots_per_group": {
+        "1": 6,
+        "2": 5,
+        "3": 5
+      },
+      "moves": [
+        {
+          "slot": 15,
+          "from": 1,
+          "to": 2,
+          "cfg": 1,
+          "unavailable_ms": 9.8,
+          "total_ms": 55.0
+        },
+        {
+          "slot": 14,
+          "from": 1,
+          "to": 3,
+          "cfg": 2,
+          "unavailable_ms": 7.6,
+          "total_ms": 39.6
+        },
+        {
+          "slot": 13,
+          "from": 1,
+          "to": 2,
+          "cfg": 3,
+          "unavailable_ms": 5.7,
+          "total_ms": 40.0
+        },
+        {
+          "slot": 12,
+          "from": 1,
+          "to": 3,
+          "cfg": 4,
+          "unavailable_ms": 6.5,
+          "total_ms": 47.4
+        },
+        {
+          "slot": 11,
+          "from": 1,
+          "to": 2,
+          "cfg": 5,
+          "unavailable_ms": 17.2,
+          "total_ms": 47.1
+        },
+        {
+          "slot": 10,
+          "from": 1,
+          "to": 3,
+          "cfg": 6,
+          "unavailable_ms": 4.6,
+          "total_ms": 34.9
+        },
+        {
+          "slot": 9,
+          "from": 1,
+          "to": 2,
+          "cfg": 7,
+          "unavailable_ms": 6.2,
+          "total_ms": 37.9
+        },
+        {
+          "slot": 8,
+          "from": 1,
+          "to": 3,
+          "cfg": 8,
+          "unavailable_ms": 6.4,
+          "total_ms": 36.1
+        },
+        {
+          "slot": 7,
+          "from": 1,
+          "to": 2,
+          "cfg": 9,
+          "unavailable_ms": 8.4,
+          "total_ms": 29.2
+        },
+        {
+          "slot": 6,
+          "from": 1,
+          "to": 3,
+          "cfg": 10,
+          "unavailable_ms": 11.6,
+          "total_ms": 34.4
+        }
+      ],
+      "chaos_events": [],
+      "before": {
+        "seconds": 8.03,
+        "ops_ok": 3298,
+        "ops_per_sec": 410.6,
+        "p50_ms": 19.3,
+        "p99_ms": 34.6,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "during": {
+        "seconds": 4.9,
+        "ops_ok": 3071,
+        "ops_per_sec": 626.3,
+        "p50_ms": 11.8,
+        "p99_ms": 30.7,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "after": {
+        "seconds": 12.07,
+        "ops_ok": 9309,
+        "ops_per_sec": 771.1,
+        "p50_ms": 9.4,
+        "p99_ms": 24.5,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "slot_unavailable_ms_median": 7.05,
+      "slot_unavailable_ms_max": 17.2
+    },
+    {
+      "seed": 3,
+      "pass": true,
+      "problems": [],
+      "linearizability": "ok",
+      "slots_per_group": {
+        "1": 6,
+        "2": 5,
+        "3": 5
+      },
+      "moves": [
+        {
+          "slot": 15,
+          "from": 1,
+          "to": 2,
+          "cfg": 1,
+          "unavailable_ms": 8.2,
+          "total_ms": 49.4
+        },
+        {
+          "slot": 14,
+          "from": 1,
+          "to": 3,
+          "cfg": 2,
+          "unavailable_ms": 7.5,
+          "total_ms": 25.3
+        },
+        {
+          "slot": 13,
+          "from": 1,
+          "to": 2,
+          "cfg": 3,
+          "unavailable_ms": 4.9,
+          "total_ms": 46.0
+        },
+        {
+          "slot": 12,
+          "from": 1,
+          "to": 3,
+          "cfg": 4,
+          "unavailable_ms": 9.2,
+          "total_ms": 59.3
+        },
+        {
+          "slot": 11,
+          "from": 1,
+          "to": 2,
+          "cfg": 5,
+          "unavailable_ms": 8.3,
+          "total_ms": 59.1
+        },
+        {
+          "slot": 10,
+          "from": 1,
+          "to": 3,
+          "cfg": 6,
+          "unavailable_ms": 7.9,
+          "total_ms": 29.2
+        },
+        {
+          "slot": 9,
+          "from": 1,
+          "to": 2,
+          "cfg": 7,
+          "unavailable_ms": 7.8,
+          "total_ms": 61.9
+        },
+        {
+          "slot": 8,
+          "from": 1,
+          "to": 3,
+          "cfg": 8,
+          "unavailable_ms": 4.5,
+          "total_ms": 25.9
+        },
+        {
+          "slot": 7,
+          "from": 1,
+          "to": 2,
+          "cfg": 9,
+          "unavailable_ms": 11.5,
+          "total_ms": 32.0
+        },
+        {
+          "slot": 6,
+          "from": 1,
+          "to": 3,
+          "cfg": 10,
+          "unavailable_ms": 7.2,
+          "total_ms": 38.6
+        }
+      ],
+      "chaos_events": [],
+      "before": {
+        "seconds": 8.04,
+        "ops_ok": 3785,
+        "ops_per_sec": 470.7,
+        "p50_ms": 16.8,
+        "p99_ms": 33.4,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "during": {
+        "seconds": 4.93,
+        "ops_ok": 2943,
+        "ops_per_sec": 597.1,
+        "p50_ms": 12.4,
+        "p99_ms": 31.9,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "after": {
+        "seconds": 12.04,
+        "ops_ok": 9389,
+        "ops_per_sec": 780.1,
+        "p50_ms": 9.3,
+        "p99_ms": 24.0,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "slot_unavailable_ms_median": 7.85,
+      "slot_unavailable_ms_max": 11.5
+    },
+    {
+      "seed": 4,
+      "pass": true,
+      "problems": [],
+      "linearizability": "ok",
+      "slots_per_group": {
+        "1": 6,
+        "2": 5,
+        "3": 5
+      },
+      "moves": [
+        {
+          "slot": 15,
+          "from": 1,
+          "to": 2,
+          "cfg": 1,
+          "unavailable_ms": 5.1,
+          "total_ms": 39.4
+        },
+        {
+          "slot": 14,
+          "from": 1,
+          "to": 3,
+          "cfg": 2,
+          "unavailable_ms": 6.5,
+          "total_ms": 57.5
+        },
+        {
+          "slot": 13,
+          "from": 1,
+          "to": 2,
+          "cfg": 3,
+          "unavailable_ms": 6.4,
+          "total_ms": 53.2
+        },
+        {
+          "slot": 12,
+          "from": 1,
+          "to": 3,
+          "cfg": 4,
+          "unavailable_ms": 7.2,
+          "total_ms": 43.9
+        },
+        {
+          "slot": 11,
+          "from": 1,
+          "to": 2,
+          "cfg": 5,
+          "unavailable_ms": 6.0,
+          "total_ms": 40.4
+        },
+        {
+          "slot": 10,
+          "from": 1,
+          "to": 3,
+          "cfg": 6,
+          "unavailable_ms": 5.9,
+          "total_ms": 42.1
+        },
+        {
+          "slot": 9,
+          "from": 1,
+          "to": 2,
+          "cfg": 7,
+          "unavailable_ms": 12.2,
+          "total_ms": 41.1
+        },
+        {
+          "slot": 8,
+          "from": 1,
+          "to": 3,
+          "cfg": 8,
+          "unavailable_ms": 6.0,
+          "total_ms": 38.6
+        },
+        {
+          "slot": 7,
+          "from": 1,
+          "to": 2,
+          "cfg": 9,
+          "unavailable_ms": 19.7,
+          "total_ms": 42.1
+        },
+        {
+          "slot": 6,
+          "from": 1,
+          "to": 3,
+          "cfg": 10,
+          "unavailable_ms": 10.9,
+          "total_ms": 32.0
+        }
+      ],
+      "chaos_events": [],
+      "before": {
+        "seconds": 8.04,
+        "ops_ok": 3328,
+        "ops_per_sec": 413.9,
+        "p50_ms": 19.2,
+        "p99_ms": 33.8,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "during": {
+        "seconds": 4.93,
+        "ops_ok": 2975,
+        "ops_per_sec": 603.1,
+        "p50_ms": 12.2,
+        "p99_ms": 32.1,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "after": {
+        "seconds": 12.03,
+        "ops_ok": 9401,
+        "ops_per_sec": 781.2,
+        "p50_ms": 9.3,
+        "p99_ms": 23.5,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "slot_unavailable_ms_median": 6.45,
+      "slot_unavailable_ms_max": 19.7
+    },
+    {
+      "seed": 5,
+      "pass": true,
+      "problems": [],
+      "linearizability": "ok",
+      "slots_per_group": {
+        "1": 6,
+        "2": 5,
+        "3": 5
+      },
+      "moves": [
+        {
+          "slot": 15,
+          "from": 1,
+          "to": 2,
+          "cfg": 1,
+          "unavailable_ms": 6.9,
+          "total_ms": 35.5
+        },
+        {
+          "slot": 14,
+          "from": 1,
+          "to": 3,
+          "cfg": 2,
+          "unavailable_ms": 7.4,
+          "total_ms": 40.0
+        },
+        {
+          "slot": 13,
+          "from": 1,
+          "to": 2,
+          "cfg": 3,
+          "unavailable_ms": 7.8,
+          "total_ms": 42.5
+        },
+        {
+          "slot": 12,
+          "from": 1,
+          "to": 3,
+          "cfg": 4,
+          "unavailable_ms": 8.0,
+          "total_ms": 32.9
+        },
+        {
+          "slot": 11,
+          "from": 1,
+          "to": 2,
+          "cfg": 5,
+          "unavailable_ms": 7.7,
+          "total_ms": 41.0
+        },
+        {
+          "slot": 10,
+          "from": 1,
+          "to": 3,
+          "cfg": 6,
+          "unavailable_ms": 8.0,
+          "total_ms": 35.7
+        },
+        {
+          "slot": 9,
+          "from": 1,
+          "to": 2,
+          "cfg": 7,
+          "unavailable_ms": 13.3,
+          "total_ms": 57.9
+        },
+        {
+          "slot": 8,
+          "from": 1,
+          "to": 3,
+          "cfg": 8,
+          "unavailable_ms": 4.8,
+          "total_ms": 37.2
+        },
+        {
+          "slot": 7,
+          "from": 1,
+          "to": 2,
+          "cfg": 9,
+          "unavailable_ms": 11.1,
+          "total_ms": 54.8
+        },
+        {
+          "slot": 6,
+          "from": 1,
+          "to": 3,
+          "cfg": 10,
+          "unavailable_ms": 13.0,
+          "total_ms": 27.4
+        }
+      ],
+      "chaos_events": [],
+      "before": {
+        "seconds": 8.04,
+        "ops_ok": 3491,
+        "ops_per_sec": 434.2,
+        "p50_ms": 18.3,
+        "p99_ms": 33.3,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "during": {
+        "seconds": 4.91,
+        "ops_ok": 2958,
+        "ops_per_sec": 602.9,
+        "p50_ms": 12.1,
+        "p99_ms": 31.2,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "after": {
+        "seconds": 12.06,
+        "ops_ok": 9782,
+        "ops_per_sec": 811.3,
+        "p50_ms": 8.8,
+        "p99_ms": 24.9,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "slot_unavailable_ms_median": 7.9,
+      "slot_unavailable_ms_max": 13.3
+    },
+    {
+      "seed": 6,
+      "pass": true,
+      "problems": [],
+      "linearizability": "ok",
+      "slots_per_group": {
+        "1": 6,
+        "2": 5,
+        "3": 5
+      },
+      "moves": [
+        {
+          "slot": 15,
+          "from": 1,
+          "to": 2,
+          "cfg": 1,
+          "unavailable_ms": 7.5,
+          "total_ms": 58.0
+        },
+        {
+          "slot": 14,
+          "from": 1,
+          "to": 3,
+          "cfg": 2,
+          "unavailable_ms": 7.3,
+          "total_ms": 68.3
+        },
+        {
+          "slot": 13,
+          "from": 1,
+          "to": 2,
+          "cfg": 3,
+          "unavailable_ms": 8.1,
+          "total_ms": 48.1
+        },
+        {
+          "slot": 12,
+          "from": 1,
+          "to": 3,
+          "cfg": 4,
+          "unavailable_ms": 7.0,
+          "total_ms": 37.1
+        },
+        {
+          "slot": 11,
+          "from": 1,
+          "to": 2,
+          "cfg": 5,
+          "unavailable_ms": 5.8,
+          "total_ms": 31.1
+        },
+        {
+          "slot": 10,
+          "from": 1,
+          "to": 3,
+          "cfg": 6,
+          "unavailable_ms": 6.4,
+          "total_ms": 33.3
+        },
+        {
+          "slot": 9,
+          "from": 1,
+          "to": 2,
+          "cfg": 7,
+          "unavailable_ms": 7.5,
+          "total_ms": 43.6
+        },
+        {
+          "slot": 8,
+          "from": 1,
+          "to": 3,
+          "cfg": 8,
+          "unavailable_ms": 8.1,
+          "total_ms": 39.8
+        },
+        {
+          "slot": 7,
+          "from": 1,
+          "to": 2,
+          "cfg": 9,
+          "unavailable_ms": 7.8,
+          "total_ms": 37.6
+        },
+        {
+          "slot": 6,
+          "from": 1,
+          "to": 3,
+          "cfg": 10,
+          "unavailable_ms": 11.0,
+          "total_ms": 39.2
+        }
+      ],
+      "chaos_events": [],
+      "before": {
+        "seconds": 8.04,
+        "ops_ok": 3456,
+        "ops_per_sec": 429.8,
+        "p50_ms": 18.5,
+        "p99_ms": 33.5,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "during": {
+        "seconds": 4.94,
+        "ops_ok": 3103,
+        "ops_per_sec": 628.4,
+        "p50_ms": 11.9,
+        "p99_ms": 31.6,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "after": {
+        "seconds": 12.03,
+        "ops_ok": 11916,
+        "ops_per_sec": 990.6,
+        "p50_ms": 7.2,
+        "p99_ms": 21.1,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "slot_unavailable_ms_median": 7.5,
+      "slot_unavailable_ms_max": 11.0
+    },
+    {
+      "seed": 7,
+      "pass": true,
+      "problems": [],
+      "linearizability": "ok",
+      "slots_per_group": {
+        "1": 6,
+        "2": 5,
+        "3": 5
+      },
+      "moves": [
+        {
+          "slot": 15,
+          "from": 1,
+          "to": 2,
+          "cfg": 1,
+          "unavailable_ms": 6.5,
+          "total_ms": 28.9
+        },
+        {
+          "slot": 14,
+          "from": 1,
+          "to": 3,
+          "cfg": 2,
+          "unavailable_ms": 7.2,
+          "total_ms": 37.9
+        },
+        {
+          "slot": 13,
+          "from": 1,
+          "to": 2,
+          "cfg": 3,
+          "unavailable_ms": 7.0,
+          "total_ms": 39.9
+        },
+        {
+          "slot": 12,
+          "from": 1,
+          "to": 3,
+          "cfg": 4,
+          "unavailable_ms": 3.9,
+          "total_ms": 31.3
+        },
+        {
+          "slot": 11,
+          "from": 1,
+          "to": 2,
+          "cfg": 5,
+          "unavailable_ms": 7.4,
+          "total_ms": 61.0
+        },
+        {
+          "slot": 10,
+          "from": 1,
+          "to": 3,
+          "cfg": 6,
+          "unavailable_ms": 9.9,
+          "total_ms": 46.0
+        },
+        {
+          "slot": 9,
+          "from": 1,
+          "to": 2,
+          "cfg": 7,
+          "unavailable_ms": 12.7,
+          "total_ms": 36.3
+        },
+        {
+          "slot": 8,
+          "from": 1,
+          "to": 3,
+          "cfg": 8,
+          "unavailable_ms": 8.2,
+          "total_ms": 62.5
+        },
+        {
+          "slot": 7,
+          "from": 1,
+          "to": 2,
+          "cfg": 9,
+          "unavailable_ms": 9.4,
+          "total_ms": 31.6
+        },
+        {
+          "slot": 6,
+          "from": 1,
+          "to": 3,
+          "cfg": 10,
+          "unavailable_ms": 7.4,
+          "total_ms": 28.4
+        }
+      ],
+      "chaos_events": [],
+      "before": {
+        "seconds": 8.05,
+        "ops_ok": 3409,
+        "ops_per_sec": 423.7,
+        "p50_ms": 18.6,
+        "p99_ms": 33.4,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "during": {
+        "seconds": 4.9,
+        "ops_ok": 2973,
+        "ops_per_sec": 606.1,
+        "p50_ms": 12.1,
+        "p99_ms": 31.9,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "after": {
+        "seconds": 12.05,
+        "ops_ok": 9462,
+        "ops_per_sec": 785.0,
+        "p50_ms": 9.2,
+        "p99_ms": 24.3,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "slot_unavailable_ms_median": 7.4,
+      "slot_unavailable_ms_max": 12.7
+    },
+    {
+      "seed": 8,
+      "pass": true,
+      "problems": [],
+      "linearizability": "ok",
+      "slots_per_group": {
+        "1": 6,
+        "2": 5,
+        "3": 5
+      },
+      "moves": [
+        {
+          "slot": 15,
+          "from": 1,
+          "to": 2,
+          "cfg": 1,
+          "unavailable_ms": 6.4,
+          "total_ms": 49.6
+        },
+        {
+          "slot": 14,
+          "from": 1,
+          "to": 3,
+          "cfg": 2,
+          "unavailable_ms": 5.8,
+          "total_ms": 42.6
+        },
+        {
+          "slot": 13,
+          "from": 1,
+          "to": 2,
+          "cfg": 3,
+          "unavailable_ms": 6.4,
+          "total_ms": 34.9
+        },
+        {
+          "slot": 12,
+          "from": 1,
+          "to": 3,
+          "cfg": 4,
+          "unavailable_ms": 10.2,
+          "total_ms": 43.1
+        },
+        {
+          "slot": 11,
+          "from": 1,
+          "to": 2,
+          "cfg": 5,
+          "unavailable_ms": 11.4,
+          "total_ms": 46.7
+        },
+        {
+          "slot": 10,
+          "from": 1,
+          "to": 3,
+          "cfg": 6,
+          "unavailable_ms": 6.6,
+          "total_ms": 33.7
+        },
+        {
+          "slot": 9,
+          "from": 1,
+          "to": 2,
+          "cfg": 7,
+          "unavailable_ms": 9.0,
+          "total_ms": 44.8
+        },
+        {
+          "slot": 8,
+          "from": 1,
+          "to": 3,
+          "cfg": 8,
+          "unavailable_ms": 9.7,
+          "total_ms": 31.7
+        },
+        {
+          "slot": 7,
+          "from": 1,
+          "to": 2,
+          "cfg": 9,
+          "unavailable_ms": 22.7,
+          "total_ms": 50.4
+        },
+        {
+          "slot": 6,
+          "from": 1,
+          "to": 3,
+          "cfg": 10,
+          "unavailable_ms": 13.9,
+          "total_ms": 29.5
+        }
+      ],
+      "chaos_events": [],
+      "before": {
+        "seconds": 8.06,
+        "ops_ok": 4054,
+        "ops_per_sec": 503.1,
+        "p50_ms": 16.1,
+        "p99_ms": 33.2,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "during": {
+        "seconds": 4.91,
+        "ops_ok": 2843,
+        "ops_per_sec": 579.2,
+        "p50_ms": 12.5,
+        "p99_ms": 34.1,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "after": {
+        "seconds": 12.04,
+        "ops_ok": 10457,
+        "ops_per_sec": 868.7,
+        "p50_ms": 8.3,
+        "p99_ms": 22.3,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "slot_unavailable_ms_median": 9.35,
+      "slot_unavailable_ms_max": 22.7
+    },
+    {
+      "seed": 9,
+      "pass": true,
+      "problems": [],
+      "linearizability": "ok",
+      "slots_per_group": {
+        "1": 6,
+        "2": 5,
+        "3": 5
+      },
+      "moves": [
+        {
+          "slot": 15,
+          "from": 1,
+          "to": 2,
+          "cfg": 1,
+          "unavailable_ms": 7.1,
+          "total_ms": 38.8
+        },
+        {
+          "slot": 14,
+          "from": 1,
+          "to": 3,
+          "cfg": 2,
+          "unavailable_ms": 6.2,
+          "total_ms": 59.0
+        },
+        {
+          "slot": 13,
+          "from": 1,
+          "to": 2,
+          "cfg": 3,
+          "unavailable_ms": 7.5,
+          "total_ms": 36.1
+        },
+        {
+          "slot": 12,
+          "from": 1,
+          "to": 3,
+          "cfg": 4,
+          "unavailable_ms": 6.1,
+          "total_ms": 43.0
+        },
+        {
+          "slot": 11,
+          "from": 1,
+          "to": 2,
+          "cfg": 5,
+          "unavailable_ms": 7.4,
+          "total_ms": 28.1
+        },
+        {
+          "slot": 10,
+          "from": 1,
+          "to": 3,
+          "cfg": 6,
+          "unavailable_ms": 5.4,
+          "total_ms": 43.6
+        },
+        {
+          "slot": 9,
+          "from": 1,
+          "to": 2,
+          "cfg": 7,
+          "unavailable_ms": 12.7,
+          "total_ms": 41.2
+        },
+        {
+          "slot": 8,
+          "from": 1,
+          "to": 3,
+          "cfg": 8,
+          "unavailable_ms": 8.5,
+          "total_ms": 35.4
+        },
+        {
+          "slot": 7,
+          "from": 1,
+          "to": 2,
+          "cfg": 9,
+          "unavailable_ms": 18.5,
+          "total_ms": 50.1
+        },
+        {
+          "slot": 6,
+          "from": 1,
+          "to": 3,
+          "cfg": 10,
+          "unavailable_ms": 6.0,
+          "total_ms": 30.2
+        }
+      ],
+      "chaos_events": [],
+      "before": {
+        "seconds": 8.03,
+        "ops_ok": 3719,
+        "ops_per_sec": 462.9,
+        "p50_ms": 17.3,
+        "p99_ms": 32.8,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "during": {
+        "seconds": 4.91,
+        "ops_ok": 3129,
+        "ops_per_sec": 637.5,
+        "p50_ms": 11.7,
+        "p99_ms": 30.0,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "after": {
+        "seconds": 12.07,
+        "ops_ok": 10169,
+        "ops_per_sec": 842.6,
+        "p50_ms": 8.6,
+        "p99_ms": 22.5,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "slot_unavailable_ms_median": 7.25,
+      "slot_unavailable_ms_max": 18.5
+    },
+    {
+      "seed": 10,
+      "pass": true,
+      "problems": [],
+      "linearizability": "ok",
+      "slots_per_group": {
+        "1": 6,
+        "2": 5,
+        "3": 5
+      },
+      "moves": [
+        {
+          "slot": 15,
+          "from": 1,
+          "to": 2,
+          "cfg": 1,
+          "unavailable_ms": 7.2,
+          "total_ms": 30.4
+        },
+        {
+          "slot": 14,
+          "from": 1,
+          "to": 3,
+          "cfg": 2,
+          "unavailable_ms": 5.6,
+          "total_ms": 51.3
+        },
+        {
+          "slot": 13,
+          "from": 1,
+          "to": 2,
+          "cfg": 3,
+          "unavailable_ms": 4.8,
+          "total_ms": 33.7
+        },
+        {
+          "slot": 12,
+          "from": 1,
+          "to": 3,
+          "cfg": 4,
+          "unavailable_ms": 4.9,
+          "total_ms": 44.5
+        },
+        {
+          "slot": 11,
+          "from": 1,
+          "to": 2,
+          "cfg": 5,
+          "unavailable_ms": 5.6,
+          "total_ms": 36.8
+        },
+        {
+          "slot": 10,
+          "from": 1,
+          "to": 3,
+          "cfg": 6,
+          "unavailable_ms": 8.7,
+          "total_ms": 33.8
+        },
+        {
+          "slot": 9,
+          "from": 1,
+          "to": 2,
+          "cfg": 7,
+          "unavailable_ms": 9.6,
+          "total_ms": 31.3
+        },
+        {
+          "slot": 8,
+          "from": 1,
+          "to": 3,
+          "cfg": 8,
+          "unavailable_ms": 4.1,
+          "total_ms": 21.6
+        },
+        {
+          "slot": 7,
+          "from": 1,
+          "to": 2,
+          "cfg": 9,
+          "unavailable_ms": 5.0,
+          "total_ms": 18.1
+        },
+        {
+          "slot": 6,
+          "from": 1,
+          "to": 3,
+          "cfg": 10,
+          "unavailable_ms": 14.6,
+          "total_ms": 23.0
+        }
+      ],
+      "chaos_events": [],
+      "before": {
+        "seconds": 8.05,
+        "ops_ok": 3461,
+        "ops_per_sec": 430.2,
+        "p50_ms": 18.6,
+        "p99_ms": 33.7,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "during": {
+        "seconds": 4.83,
+        "ops_ok": 4444,
+        "ops_per_sec": 920.7,
+        "p50_ms": 6.3,
+        "p99_ms": 28.1,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "after": {
+        "seconds": 12.14,
+        "ops_ok": 11603,
+        "ops_per_sec": 955.8,
+        "p50_ms": 7.3,
+        "p99_ms": 22.4,
+        "failed": 0,
+        "indeterminate": 0
+      },
+      "slot_unavailable_ms_median": 5.6,
+      "slot_unavailable_ms_max": 14.6
+    }
+  ]
+}

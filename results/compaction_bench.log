@@ -1,0 +1,9 @@
+rep 0 compaction off: writes/s per 1000-write block [176.8, 156.6, 138.7, 123.2, 119.8, 104.6]
+rep 0 compaction on: writes/s per 1000-write block [192.0, 164.5, 185.8, 184.4, 177.0, 188.4]
+rep 1 compaction off: writes/s per 1000-write block [166.3, 147.5, 131.5, 115.9, 106.9, 97.7]
+rep 1 compaction on: writes/s per 1000-write block [220.0, 220.4, 206.8, 201.8, 208.2, 214.9]
+rep 2 compaction off: writes/s per 1000-write block [265.1, 188.6, 167.9, 150.3, 132.7, 125.0]
+rep 2 compaction on: writes/s per 1000-write block [164.0, 149.0, 151.7, 159.4, 172.8, 167.6]
+rep 3 compaction off: writes/s per 1000-write block [234.9, 193.5, 178.0, 148.5, 133.4, 125.4]
+rep 3 compaction on: writes/s per 1000-write block [194.2, 180.2, 173.5, 164.5, 163.1, 179.3]
+{"warmup_discarded": 1, "off_median_per_block": [234.9, 188.6, 167.9, 148.5, 132.7, 125.0], "on_median_per_block": [194.2, 180.2, 173.5, 164.5, 172.8, 179.3], "last_block_on_over_off_median": 1.43}

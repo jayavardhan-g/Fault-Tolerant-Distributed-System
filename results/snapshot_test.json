@@ -1,0 +1,118 @@
+{
+  "runs": 10,
+  "passed": 10,
+  "follower_snapshots_installed_min": 1,
+  "keys_lost_after_full_restart_max": 0,
+  "detail": [
+    {
+      "writes": 500,
+      "snapshot_every": 50,
+      "leader_last_index": 501,
+      "leader_snapshot_index": 500,
+      "leader_log_entries": 1,
+      "follower_snapshots_installed": 1,
+      "lost_after_restart": 0,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "writes": 500,
+      "snapshot_every": 50,
+      "leader_last_index": 501,
+      "leader_snapshot_index": 500,
+      "leader_log_entries": 1,
+      "follower_snapshots_installed": 1,
+      "lost_after_restart": 0,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "writes": 500,
+      "snapshot_every": 50,
+      "leader_last_index": 501,
+      "leader_snapshot_index": 500,
+      "leader_log_entries": 1,
+      "follower_snapshots_installed": 1,
+      "lost_after_restart": 0,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "writes": 500,
+      "snapshot_every": 50,
+      "leader_last_index": 501,
+      "leader_snapshot_index": 500,
+      "leader_log_entries": 1,
+      "follower_snapshots_installed": 1,
+      "lost_after_restart": 0,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "writes": 500,
+      "snapshot_every": 50,
+      "leader_last_index": 501,
+      "leader_snapshot_index": 500,
+      "leader_log_entries": 1,
+      "follower_snapshots_installed": 1,
+      "lost_after_restart": 0,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "writes": 500,
+      "snapshot_every": 50,
+      "leader_last_index": 501,
+      "leader_snapshot_index": 500,
+      "leader_log_entries": 1,
+      "follower_snapshots_installed": 1,
+      "lost_after_restart": 0,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "writes": 500,
+      "snapshot_every": 50,
+      "leader_last_index": 501,
+      "leader_snapshot_index": 500,
+      "leader_log_entries": 1,
+      "follower_snapshots_installed": 1,
+      "lost_after_restart": 0,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "writes": 500,
+      "snapshot_every": 50,
+      "leader_last_index": 501,
+      "leader_snapshot_index": 500,
+      "leader_log_entries": 1,
+      "follower_snapshots_installed": 1,
+      "lost_after_restart": 0,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "writes": 500,
+      "snapshot_every": 50,
+      "leader_last_index": 501,
+      "leader_snapshot_index": 500,
+      "leader_log_entries": 1,
+      "follower_snapshots_installed": 1,
+      "lost_after_restart": 0,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "writes": 500,
+      "snapshot_every": 50,
+      "leader_last_index": 501,
+      "leader_snapshot_index": 500,
+      "leader_log_entries": 1,
+      "follower_snapshots_installed": 1,
+      "lost_after_restart": 0,
+      "pass": true,
+      "failures": []
+    }
+  ]
+}

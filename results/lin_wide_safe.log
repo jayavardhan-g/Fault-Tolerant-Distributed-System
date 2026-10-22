@@ -1,0 +1,21 @@
+[lin] run 1/20 seed 3000: OK  ok=1983 info=30 fail=77 kills=0 partitions=6 snapshots=12 bad=[] check=0.01s
+[lin] run 2/20 seed 3001: OK  ok=1696 info=31 fail=415 kills=2 partitions=5 snapshots=7 bad=[] check=0.01s
+[lin] run 3/20 seed 3002: OK  ok=3891 info=12 fail=101 kills=1 partitions=2 snapshots=15 bad=[] check=0.01s
+[lin] run 4/20 seed 3003: OK  ok=2817 info=12 fail=82 kills=1 partitions=7 snapshots=16 bad=[] check=0.01s
+[lin] run 5/20 seed 3004: OK  ok=2759 info=12 fail=66 kills=2 partitions=1 snapshots=12 bad=[] check=0.02s
+[lin] run 6/20 seed 3005: OK  ok=2147 info=39 fail=289 kills=3 partitions=7 snapshots=3 bad=[] check=0.01s
+[lin] run 7/20 seed 3006: OK  ok=1996 info=12 fail=43 kills=1 partitions=2 snapshots=11 bad=[] check=0.01s
+[lin] run 8/20 seed 3007: OK  ok=3725 info=0 fail=162 kills=4 partitions=1 snapshots=6 bad=[] check=0.01s
+[lin] run 9/20 seed 3008: OK  ok=2192 info=44 fail=62 kills=2 partitions=5 snapshots=11 bad=[] check=0.01s
+[lin] run 10/20 seed 3009: OK  ok=4408 info=24 fail=135 kills=1 partitions=6 snapshots=24 bad=[] check=0.02s
+[lin] run 11/20 seed 3010: OK  ok=2012 info=24 fail=665 kills=2 partitions=3 snapshots=7 bad=[] check=0.01s
+[lin] run 12/20 seed 3011: OK  ok=2165 info=31 fail=220 kills=3 partitions=4 snapshots=5 bad=[] check=0.01s
+[lin] run 13/20 seed 3012: OK  ok=2558 info=30 fail=434 kills=2 partitions=3 snapshots=5 bad=[] check=0.01s
+[lin] run 14/20 seed 3013: OK  ok=3866 info=28 fail=47 kills=1 partitions=4 snapshots=15 bad=[] check=0.02s
+[lin] run 15/20 seed 3014: OK  ok=3711 info=21 fail=321 kills=2 partitions=5 snapshots=5 bad=[] check=0.02s
+[lin] run 16/20 seed 3015: OK  ok=4452 info=19 fail=281 kills=3 partitions=3 snapshots=18 bad=[] check=0.02s
+[lin] run 17/20 seed 3016: OK  ok=4651 info=18 fail=113 kills=1 partitions=3 snapshots=23 bad=[] check=0.02s
+[lin] run 18/20 seed 3017: OK  ok=1810 info=24 fail=186 kills=2 partitions=4 snapshots=4 bad=[] check=0.01s
+[lin] run 19/20 seed 3018: OK  ok=3283 info=18 fail=215 kills=1 partitions=5 snapshots=12 bad=[] check=0.01s
+[lin] run 20/20 seed 3019: OK  ok=2121 info=30 fail=264 kills=2 partitions=4 snapshots=4 bad=[] check=0.01s
+[lin] 20/20 runs linearizable (58243 acknowledged ops, 459 indeterminate, 36 kills, 80 partitions)

@@ -1,0 +1,48 @@
+rep 0 n=3 data/raftkv-baseline: pass=True wps=252.0 failover=0.812
+rep 0 n=3 data/raftkv-run: pass=True wps=273.9 failover=0.81
+rep 0 n=5 data/raftkv-baseline: pass=True wps=208.2 failover=0.812
+rep 0 n=5 data/raftkv-run: pass=True wps=180.8 failover=1.016
+rep 1 n=3 data/raftkv-baseline: pass=True wps=250.2 failover=0.81
+rep 1 n=3 data/raftkv-run: pass=True wps=304.2 failover=1.012
+rep 1 n=5 data/raftkv-baseline: pass=True wps=247.4 failover=1.014
+rep 1 n=5 data/raftkv-run: pass=True wps=191.2 failover=0.813
+rep 2 n=3 data/raftkv-baseline: pass=True wps=238.5 failover=1.012
+rep 2 n=3 data/raftkv-run: pass=True wps=227.9 failover=1.01
+rep 2 n=5 data/raftkv-baseline: pass=True wps=192.8 failover=1.216
+rep 2 n=5 data/raftkv-run: pass=True wps=223.3 failover=0.814
+rep 3 n=3 data/raftkv-baseline: pass=True wps=285.0 failover=0.809
+rep 3 n=3 data/raftkv-run: pass=True wps=286.5 failover=1.214
+rep 3 n=5 data/raftkv-baseline: pass=True wps=228.3 failover=0.811
+rep 3 n=5 data/raftkv-run: pass=True wps=210.9 failover=1.218
+rep 4 n=3 data/raftkv-baseline: pass=True wps=254.0 failover=1.009
+rep 4 n=3 data/raftkv-run: pass=True wps=274.3 failover=1.011
+rep 4 n=5 data/raftkv-baseline: pass=True wps=188.3 failover=1.014
+rep 4 n=5 data/raftkv-run: pass=True wps=194.9 failover=0.812
+rep 5 n=3 data/raftkv-baseline: pass=True wps=248.8 failover=1.211
+rep 5 n=3 data/raftkv-run: pass=True wps=274.0 failover=1.008
+rep 5 n=5 data/raftkv-baseline: pass=True wps=191.6 failover=0.813
+rep 5 n=5 data/raftkv-run: pass=True wps=186.9 failover=0.814
+rep 6 n=3 data/raftkv-baseline: pass=True wps=247.6 failover=1.213
+rep 6 n=3 data/raftkv-run: pass=True wps=239.9 failover=0.809
+rep 6 n=5 data/raftkv-baseline: pass=True wps=224.9 failover=0.812
+rep 6 n=5 data/raftkv-run: pass=True wps=183.0 failover=0.813
+rep 7 n=3 data/raftkv-baseline: pass=True wps=215.5 failover=0.81
+rep 7 n=3 data/raftkv-run: pass=True wps=266.7 failover=0.809
+rep 7 n=5 data/raftkv-baseline: pass=True wps=188.8 failover=0.813
+rep 7 n=5 data/raftkv-run: pass=True wps=207.8 failover=1.014
+rep 8 n=3 data/raftkv-baseline: pass=True wps=277.2 failover=1.009
+rep 8 n=3 data/raftkv-run: pass=True wps=250.1 failover=1.012
+rep 8 n=5 data/raftkv-baseline: pass=True wps=182.8 failover=1.014
+rep 8 n=5 data/raftkv-run: pass=True wps=217.6 failover=1.016
+rep 9 n=3 data/raftkv-baseline: pass=True wps=226.5 failover=1.01
+rep 9 n=3 data/raftkv-run: pass=True wps=216.0 failover=1.012
+rep 9 n=5 data/raftkv-baseline: pass=True wps=192.5 failover=0.813
+rep 9 n=5 data/raftkv-run: pass=True wps=223.4 failover=0.811
+rep 10 n=3 data/raftkv-baseline: pass=True wps=252.6 failover=1.011
+rep 10 n=3 data/raftkv-run: pass=True wps=208.8 failover=0.809
+rep 10 n=5 data/raftkv-baseline: pass=True wps=211.2 failover=0.812
+rep 10 n=5 data/raftkv-run: pass=True wps=179.7 failover=0.813
+{"binary": "data/raftkv-baseline", "nodes": 3, "kill": 1, "passed": 11, "runs": 11, "writes_per_sec": {"median": 249.5, "min": 215.5, "max": 285.0, "n": 10}, "failover_s": {"median": 1.01, "min": 0.809, "max": 1.213, "n": 10}, "failures": []}
+{"binary": "data/raftkv-baseline", "nodes": 5, "kill": 2, "passed": 11, "runs": 11, "writes_per_sec": {"median": 192.65, "min": 182.8, "max": 247.4, "n": 10}, "failover_s": {"median": 0.813, "min": 0.811, "max": 1.216, "n": 10}, "failures": []}
+{"binary": "data/raftkv-run", "nodes": 3, "kill": 1, "passed": 11, "runs": 11, "writes_per_sec": {"median": 258.4, "min": 208.8, "max": 304.2, "n": 10}, "failover_s": {"median": 1.01, "min": 0.809, "max": 1.214, "n": 10}, "failures": []}
+{"binary": "data/raftkv-run", "nodes": 5, "kill": 2, "passed": 11, "runs": 11, "writes_per_sec": {"median": 201.35, "min": 179.7, "max": 223.4, "n": 10}, "failover_s": {"median": 0.813, "min": 0.811, "max": 1.218, "n": 10}, "failures": []}

@@ -1,0 +1,18 @@
+[partition] isolate-leader: cutting off leader 3
+[partition]   majority elected node 1 after 0.71s
+[partition]   write sent to the isolated old leader -> fail: no leader elected (cluster needs 2 of 3 nodes running)
+[partition] lossy: 20% loss, 5-30 ms delay on every link; writing 100 keys
+[partition]   12.4 writes/s under loss
+[partition] prevote=on  rep 0: isolated term +0, cluster term +0, leader deposed: False
+[partition] prevote=off rep 0: isolated term +5, cluster term +6, leader deposed: True
+[partition] prevote=on  rep 1: isolated term +0, cluster term +0, leader deposed: False
+[partition] prevote=off rep 1: isolated term +7, cluster term +8, leader deposed: True
+[partition] prevote=on  rep 2: isolated term +0, cluster term +0, leader deposed: False
+[partition] prevote=off rep 2: isolated term +7, cluster term +8, leader deposed: True
+[partition] prevote=on  rep 3: isolated term +0, cluster term +0, leader deposed: False
+[partition] prevote=off rep 3: isolated term +7, cluster term +8, leader deposed: True
+[partition] prevote=on  rep 4: isolated term +0, cluster term +0, leader deposed: False
+[partition] prevote=off rep 4: isolated term +6, cluster term +7, leader deposed: True
+[partition] pre-vote on : isolated term +0 (median), leader deposed 0/5
+[partition] pre-vote off: isolated term +7 (median), leader deposed 5/5
+[partition] RESULT: PASS

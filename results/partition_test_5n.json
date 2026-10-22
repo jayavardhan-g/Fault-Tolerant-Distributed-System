@@ -1,0 +1,107 @@
+{
+  "nodes": 5,
+  "isolate_s": 6.0,
+  "isolate_leader": {
+    "pass": true,
+    "failures": []
+  },
+  "lossy": {
+    "writes_per_sec": 8.9,
+    "pass": true,
+    "failures": []
+  },
+  "prevote_on": {
+    "runs": 5,
+    "isolated_term_rise_median": 0,
+    "isolated_term_rise_range": [
+      0,
+      0
+    ],
+    "leader_deposed": 0,
+    "converged": 5
+  },
+  "prevote_off": {
+    "runs": 5,
+    "isolated_term_rise_median": 6,
+    "isolated_term_rise_range": [
+      6,
+      6
+    ],
+    "leader_deposed": 5,
+    "converged": 5
+  },
+  "prevote_runs": [
+    {
+      "prevote": true,
+      "isolated_term_rise": 0,
+      "cluster_term_rise": 0,
+      "leader_deposed": false,
+      "converged": true
+    },
+    {
+      "prevote": false,
+      "isolated_term_rise": 6,
+      "cluster_term_rise": 7,
+      "leader_deposed": true,
+      "converged": true
+    },
+    {
+      "prevote": true,
+      "isolated_term_rise": 0,
+      "cluster_term_rise": 0,
+      "leader_deposed": false,
+      "converged": true
+    },
+    {
+      "prevote": false,
+      "isolated_term_rise": 6,
+      "cluster_term_rise": 7,
+      "leader_deposed": true,
+      "converged": true
+    },
+    {
+      "prevote": true,
+      "isolated_term_rise": 0,
+      "cluster_term_rise": 0,
+      "leader_deposed": false,
+      "converged": true
+    },
+    {
+      "prevote": false,
+      "isolated_term_rise": 6,
+      "cluster_term_rise": 7,
+      "leader_deposed": true,
+      "converged": true
+    },
+    {
+      "prevote": true,
+      "isolated_term_rise": 0,
+      "cluster_term_rise": 0,
+      "leader_deposed": false,
+      "converged": true
+    },
+    {
+      "prevote": false,
+      "isolated_term_rise": 6,
+      "cluster_term_rise": 7,
+      "leader_deposed": true,
+      "converged": true
+    },
+    {
+      "prevote": true,
+      "isolated_term_rise": 0,
+      "cluster_term_rise": 0,
+      "leader_deposed": false,
+      "converged": true
+    },
+    {
+      "prevote": false,
+      "isolated_term_rise": 6,
+      "cluster_term_rise": 7,
+      "leader_deposed": true,
+      "converged": true
+    }
+  ],
+  "pass": true,
+  "failures": []
+}

@@ -1,0 +1,21 @@
+[lin] run 1/20 seed 3000: OK  ok=3117 info=28 fail=124 kills=0 partitions=6 snapshots=12 bad=[] check=0.01s
+[lin] run 2/20 seed 3001: VIOLATION  ok=4109 info=25 fail=234 kills=2 partitions=5 snapshots=4 bad=['k2', 'k6'] check=0.01s
+[lin] run 3/20 seed 3002: VIOLATION  ok=6141 info=12 fail=141 kills=1 partitions=2 snapshots=9 bad=['k4', 'k6'] check=0.02s
+[lin] run 4/20 seed 3003: OK  ok=3468 info=29 fail=86 kills=1 partitions=7 snapshots=11 bad=[] check=0.01s
+[lin] run 5/20 seed 3004: VIOLATION  ok=4473 info=12 fail=112 kills=2 partitions=1 snapshots=15 bad=['k0', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'] check=0.03s
+[lin] run 6/20 seed 3005: VIOLATION  ok=2901 info=37 fail=184 kills=3 partitions=7 snapshots=3 bad=['k1', 'k2', 'k4', 'k5'] check=0.01s
+[lin] run 7/20 seed 3006: VIOLATION  ok=3169 info=18 fail=150 kills=1 partitions=2 snapshots=11 bad=['k0', 'k2', 'k4', 'k5'] check=0.01s
+[lin] run 8/20 seed 3007: OK  ok=5570 info=5 fail=298 kills=4 partitions=1 snapshots=6 bad=[] check=0.02s
+[lin] run 9/20 seed 3008: OK  ok=4888 info=27 fail=243 kills=2 partitions=5 snapshots=4 bad=[] check=0.02s
+[lin] run 10/20 seed 3009: VIOLATION  ok=6054 info=29 fail=133 kills=1 partitions=6 snapshots=8 bad=['k2', 'k5'] check=0.02s
+[lin] run 11/20 seed 3010: VIOLATION  ok=2977 info=24 fail=649 kills=2 partitions=3 snapshots=5 bad=['k2'] check=0.01s
+[lin] run 12/20 seed 3011: VIOLATION  ok=4479 info=24 fail=468 kills=3 partitions=4 snapshots=4 bad=['k4', 'k5', 'k6'] check=0.02s
+[lin] run 13/20 seed 3012: OK  ok=5426 info=6 fail=448 kills=2 partitions=3 snapshots=4 bad=[] check=0.02s
+[lin] run 14/20 seed 3013: VIOLATION  ok=7043 info=24 fail=141 kills=1 partitions=4 snapshots=8 bad=['k3', 'k6', 'k7'] check=0.03s
+[lin] run 15/20 seed 3014: VIOLATION  ok=3584 info=36 fail=362 kills=2 partitions=5 snapshots=4 bad=['k0', 'k3', 'k4', 'k5', 'k6'] check=0.02s
+[lin] run 16/20 seed 3015: OK  ok=7623 info=3 fail=380 kills=3 partitions=3 snapshots=10 bad=[] check=0.03s
+[lin] run 17/20 seed 3016: VIOLATION  ok=7038 info=23 fail=53 kills=1 partitions=3 snapshots=6 bad=['k5', 'k6', 'k7'] check=0.04s
+[lin] run 18/20 seed 3017: VIOLATION  ok=1862 info=25 fail=263 kills=2 partitions=4 snapshots=7 bad=['k0', 'k4', 'k5', 'k6'] check=0.01s
+[lin] run 19/20 seed 3018: OK  ok=5083 info=12 fail=445 kills=1 partitions=5 snapshots=9 bad=[] check=0.01s
+[lin] run 20/20 seed 3019: VIOLATION  ok=2382 info=37 fail=321 kills=2 partitions=4 snapshots=4 bad=['k0', 'k1', 'k4'] check=0.01s
+[lin] 7/20 runs linearizable (91387 acknowledged ops, 436 indeterminate, 36 kills, 80 partitions)

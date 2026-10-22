@@ -1,0 +1,21 @@
+[reshard] seed 101: rebalancing 10 of 16 slots across 3 groups under load
+[reshard] seed 101: PASS  slots {1: 6, 2: 5, 3: 5}  ops/s before 402.6 during 630.1 after 757.1  p99 ms 34.6/31.6/24.5  slot unavailable median 7.1 ms max 22.9 ms  kills 3  []
+[reshard] seed 102: rebalancing 10 of 16 slots across 3 groups under load
+[reshard] seed 102: PASS  slots {1: 6, 2: 5, 3: 5}  ops/s before 668.4 during 495.3 after 749.3  p99 ms 24.9/32.3/24.2  slot unavailable median 8.25 ms max 1178.4 ms  kills 5  []
+[reshard] seed 103: rebalancing 10 of 16 slots across 3 groups under load
+[reshard] seed 103: PASS  slots {1: 6, 2: 5, 3: 5}  ops/s before 388.0 during 438.5 after 751.3  p99 ms 36.7/54.5/24.6  slot unavailable median 8.9 ms max 721.0 ms  kills 4  []
+[reshard] seed 104: rebalancing 10 of 16 slots across 3 groups under load
+[reshard] seed 104: PASS  slots {1: 6, 2: 5, 3: 5}  ops/s before 437.1 during 528.4 after 775.4  p99 ms 32.4/56.7/23.3  slot unavailable median 6.9 ms max 59.7 ms  kills 3  []
+[reshard] seed 105: rebalancing 10 of 16 slots across 3 groups under load
+[reshard] seed 105: PASS  slots {1: 6, 2: 5, 3: 5}  ops/s before 415.6 during 608.0 after 774.3  p99 ms 33.6/33.7/23.7  slot unavailable median 8.4 ms max 17.6 ms  kills 3  []
+[reshard] seed 106: rebalancing 10 of 16 slots across 3 groups under load
+[reshard] seed 106: PASS  slots {1: 6, 2: 5, 3: 5}  ops/s before 418.0 during 623.2 after 769.6  p99 ms 34.3/33.5/24.1  slot unavailable median 7.5 ms max 10.5 ms  kills 4  []
+[reshard] seed 107: rebalancing 10 of 16 slots across 3 groups under load
+[reshard] seed 107: PASS  slots {1: 6, 2: 5, 3: 5}  ops/s before 416.3 during 563.7 after 763.5  p99 ms 34.3/34.9/23.9  slot unavailable median 8.1 ms max 572.6 ms  kills 4  []
+[reshard] seed 108: rebalancing 10 of 16 slots across 3 groups under load
+[reshard] seed 108: PASS  slots {1: 6, 2: 5, 3: 5}  ops/s before 426.9 during 338.9 after 744.4  p99 ms 33.3/671.9/24.3  slot unavailable median 8.7 ms max 934.4 ms  kills 5  []
+[reshard] seed 109: rebalancing 10 of 16 slots across 3 groups under load
+[reshard] seed 109: PASS  slots {1: 6, 2: 5, 3: 5}  ops/s before 409.0 during 628.2 after 801.5  p99 ms 34.9/32.1/23.0  slot unavailable median 7.1 ms max 15.2 ms  kills 3  []
+[reshard] seed 110: rebalancing 10 of 16 slots across 3 groups under load
+[reshard] seed 110: PASS  slots {1: 6, 2: 5, 3: 5}  ops/s before 420.0 during 559.9 after 756.2  p99 ms 33.6/31.9/23.9  slot unavailable median 7.35 ms max 415.5 ms  kills 4  []
+[reshard] 10/10 passed; ops/s before 417.15 -> after 760.3 (paired ratio 1.84x)
