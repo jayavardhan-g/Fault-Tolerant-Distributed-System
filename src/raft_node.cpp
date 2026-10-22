@@ -40,6 +40,46 @@ std::vector<LogEntry> unpack_entries(const std::string& blob) {
   return entries;
 }
 
+// Snapshots are binary, but message fields may not contain the separator
+// characters, so they travel hex-encoded.
+std::string to_hex(const std::string& bytes) {
+  static const char* digits = "0123456789abcdef";
+  std::string out;
+  out.reserve(bytes.size() * 2);
+  for (unsigned char c : bytes) {
+    out.push_back(digits[c >> 4]);
+    out.push_back(digits[c & 15]);
+  }
+  return out;
+}
+
+bool from_hex(const std::string& text, std::string& out) {
+  if (text.size() % 2 != 0) return false;
+  auto nibble = [](char c) -> int {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return -1;
+  };
+  out.clear();
+  out.reserve(text.size() / 2);
+  for (size_t i = 0; i < text.size(); i += 2) {
+    const int hi = nibble(text[i]), lo = nibble(text[i + 1]);
+    if (hi < 0 || lo < 0) return false;
+    out.push_back(static_cast<char>(hi * 16 + lo));
+  }
+  return true;
+}
+
+// FNV-1a, so two replicas can be compared without shipping their whole state.
+uint64_t fnv1a(const std::string& bytes) {
+  uint64_t hash = 1469598103934665603ULL;
+  for (unsigned char c : bytes) {
+    hash ^= c;
+    hash *= 1099511628211ULL;
+  }
+  return hash;
+}
+
 std::string json_escape(const std::string& text) {
   std::string out;
   for (char c : text) {
@@ -99,14 +139,37 @@ RaftNode::RaftNode(int id, std::vector<PeerInfo> cluster, Storage* storage,
 
 RaftNode::~RaftNode() { stop(); }
 
-void RaftNode::start() {
+bool RaftNode::start(std::string* error) {
   {
     std::lock_guard<std::mutex> guard(mutex_);
+    Snapshot snapshot;
+    if (storage_->load_snapshot(snapshot)) {
+      if (!state_machine_->restore(snapshot.data)) {
+        if (error != nullptr) *error = "snapshot file is corrupt";
+        return false;
+      }
+      snapshot_index_ = snapshot.index;
+      snapshot_term_ = snapshot.term;
+      snapshot_data_ = std::move(snapshot.data);
+      commit_index_ = last_applied_ = snapshot_index_;
+    }
+
     PersistentState state;
     if (storage_->load(state)) {
+      if (state.snapshot_index > snapshot_index_) {
+        if (error != nullptr) {
+          *error = "log starts after index " + std::to_string(state.snapshot_index) +
+                   " but the snapshot file is missing or older";
+        }
+        return false;
+      }
       current_term_ = state.current_term;
       voted_for_ = state.voted_for;
-      log_ = std::move(state.log);
+      // A crash between saving a snapshot and trimming the log leaves entries
+      // the snapshot already covers; drop them.
+      for (LogEntry& entry : state.log) {
+        if (entry.index > snapshot_index_) log_.push_back(std::move(entry));
+      }
     }
     role_ = Role::Follower;
     last_heard_ = Clock::now();
@@ -120,6 +183,7 @@ void RaftNode::start() {
     if (peer.id == id_) continue;
     replicator_threads_.emplace_back([this, peer] { replicator_loop(peer.id); });
   }
+  return true;
 }
 
 void RaftNode::stop() {
@@ -135,8 +199,9 @@ void RaftNode::stop() {
 }
 
 uint64_t RaftNode::term_at(uint64_t index) const {
-  if (index == 0 || index > last_log_index()) return 0;
-  return log_[index - 1].term;
+  if (index == snapshot_index_) return snapshot_term_;
+  if (index < snapshot_index_ || index > last_log_index()) return 0;
+  return entry_at(index).term;
 }
 
 std::chrono::milliseconds RaftNode::random_election_timeout() {
@@ -148,8 +213,34 @@ void RaftNode::persist() {
   PersistentState state;
   state.current_term = current_term_;
   state.voted_for = voted_for_;
+  state.snapshot_index = snapshot_index_;
+  state.snapshot_term = snapshot_term_;
   state.log = log_;
   storage_->save(state);
+}
+
+// Folds every applied entry into a snapshot and drops it from the log. The
+// snapshot is on disk before the log that depended on those entries shrinks.
+void RaftNode::take_snapshot() {
+  Snapshot snapshot;
+  snapshot.index = last_applied_;
+  snapshot.term = term_at(last_applied_);
+  snapshot.data = state_machine_->serialize();
+  if (!storage_->save_snapshot(snapshot)) return;
+
+  log_.erase(log_.begin(), log_.begin() + static_cast<std::ptrdiff_t>(snapshot.index - snapshot_index_));
+  snapshot_index_ = snapshot.index;
+  snapshot_term_ = snapshot.term;
+  snapshot_data_ = std::move(snapshot.data);
+  ++snapshots_taken_;
+  persist();
+  entrylog::write("SNAPSHOT", snapshot_index_, snapshot_term_,
+                  "log compacted up to here, " + std::to_string(log_.size()) + " entries kept");
+  if (debug::at(debug::kOn)) {
+    dbg("SNAPSHOT i" + std::to_string(snapshot_index_) + " t" + std::to_string(snapshot_term_) +
+        " " + std::to_string(snapshot_data_.size()) + "B, log keeps " +
+        std::to_string(log_.size()));
+  }
 }
 
 std::string RaftNode::leader_address_locked() const {
@@ -343,6 +434,49 @@ void RaftNode::replicator_loop(int peer_id) {
 
     const uint64_t term = current_term_;
     uint64_t next = std::max<uint64_t>(1, next_index_[peer_id]);
+
+    // The entries this peer needs next were compacted away: send the snapshot.
+    if (next <= snapshot_index_) {
+      const uint64_t snap_index = snapshot_index_;
+      const uint64_t snap_term = snapshot_term_;
+      const std::string data = snapshot_data_;
+      lock.unlock();
+
+      Message request{kMsgInstallSnapshot,
+                      {std::to_string(term), std::to_string(id_), std::to_string(snap_index),
+                       std::to_string(snap_term), to_hex(data)}};
+      if (debug::at(debug::kOn)) {
+        dbg("SEND IS->n" + std::to_string(peer_id) + " t" + std::to_string(term) + " snap=" +
+            std::to_string(snap_term) + "/" + std::to_string(snap_index) + " " +
+            std::to_string(data.size()) + "B");
+      }
+      Message reply;
+      if (!transport_->send(peer_id, request, reply, 2 * timing_.rpc_timeout_ms)) {
+        ++failures;
+        continue;
+      }
+      failures = 0;
+      if (reply.type != "ISR") continue;
+
+      lock.lock();
+      last_contact_[peer_id] = Clock::now();
+      if (reply.unum(0) > current_term_) {
+        become_follower(reply.unum(0), "a follower replied with a newer term");
+        persist();
+        continue;
+      }
+      if (role_ != Role::Leader || current_term_ != term || reply.num(1) != 1) continue;
+      ++snapshots_sent_;
+      match_index_[peer_id] = std::max(match_index_[peer_id], snap_index);
+      next_index_[peer_id] = std::max(next_index_[peer_id], snap_index + 1);
+      if (debug::at(debug::kOn)) {
+        dbg("ACK IS n" + std::to_string(peer_id) + " match=" +
+            std::to_string(match_index_[peer_id]));
+      }
+      maybe_advance_commit();
+      send_now = next_index_[peer_id] <= last_log_index();
+      continue;
+    }
     const uint64_t prev_index = next - 1;
 
     std::vector<LogEntry> batch;
@@ -431,22 +565,25 @@ void RaftNode::apply_loop() {
                        [this] { return !running_ || last_applied_ < commit_index_; });
     if (!running_) break;
 
+    // Applied with the lock held: an InstallSnapshot replaces the state machine
+    // under the same lock, so the two can never interleave.
     while (last_applied_ < commit_index_ && has_index(last_applied_ + 1)) {
       const uint64_t index = last_applied_ + 1;
-      const std::string command = entry_at(index).command;
-      lock.unlock();
-      std::string result = state_machine_->apply(command);
-      lock.lock();
+      const LogEntry& entry = entry_at(index);
+      std::string result = state_machine_->apply(entry.command);
 
       if (debug::at(debug::kOn)) {
-        dbg("APPLY i" + std::to_string(index) + " " + command + " = " + result);
+        dbg("APPLY i" + std::to_string(index) + " " + entry.command + " = " + result);
       }
       last_applied_ = index;
-      last_command_ = command;
-      applied_results_[index] = std::move(result);
+      last_command_ = entry.command;
+      applied_results_[index] = {entry.term, std::move(result)};
       if (applied_results_.size() > kResultHistory) {
         applied_results_.erase(applied_results_.begin());
       }
+    }
+    if (snapshot_threshold_ > 0 && last_applied_ - snapshot_index_ >= snapshot_threshold_) {
+      take_snapshot();
     }
     apply_cv_.notify_all();
   }
@@ -460,6 +597,14 @@ ClientResult RaftNode::submit(const std::string& command, int timeout_ms) {
   if (!alive_) {
     result.error = "this node is killed";
     return result;
+  }
+  // Control characters are the wire format's separators; letting one into the
+  // log would corrupt every message that later carries this entry.
+  for (unsigned char c : command) {
+    if (c < 0x20 || c == 0x7f) {
+      result.error = "commands may not contain control characters";
+      return result;
+    }
   }
   if (role_ != Role::Leader) {
     result.redirect = true;
@@ -512,14 +657,17 @@ ClientResult RaftNode::submit(const std::string& command, int timeout_ms) {
     }
   }
 
-  if (!has_index(index) || term_at(index) != term) {
+  auto it = applied_results_.find(index);
+  if (it == applied_results_.end()) {
+    result.error = "result no longer available (outcome unknown)";
+    return result;
+  }
+  if (it->second.first != term) {
     result.error = "this write was replaced by a newer leader";
     return result;
   }
-
-  auto it = applied_results_.find(index);
   result.ok = true;
-  result.value = it == applied_results_.end() ? "OK" : it->second;
+  result.value = it->second.second;
   return result;
 }
 
@@ -588,7 +736,7 @@ Message RaftNode::handle_append_entries(const Message& request, const std::strin
   const uint64_t prev_index = request.unum(2);
   const uint64_t prev_term = request.unum(3);
   const uint64_t leader_commit = request.unum(4);
-  const std::vector<LogEntry> entries = unpack_entries(request.at(5));
+  std::vector<LogEntry> entries = unpack_entries(request.at(5));
 
   std::lock_guard<std::mutex> guard(mutex_);
   const debug::Level detail = entries.empty() ? debug::kVerbose : debug::kOn;
@@ -621,9 +769,22 @@ Message RaftNode::handle_append_entries(const Message& request, const std::strin
   last_heard_ = Clock::now();
   election_timeout_ = random_election_timeout();
 
+  // Anything at or below our snapshot is committed, so it already matches the
+  // leader; drop that part and check consistency from the snapshot onwards.
+  uint64_t check_index = prev_index;
+  uint64_t check_term = prev_term;
+  if (prev_index < snapshot_index_) {
+    const auto first_new = std::find_if(entries.begin(), entries.end(), [this](const LogEntry& e) {
+      return e.index > snapshot_index_;
+    });
+    entries.erase(entries.begin(), first_new);
+    check_index = snapshot_index_;
+    check_term = snapshot_term_;
+  }
+
   // Consistency check with fast backup: tell the leader the first index of the
   // conflicting term so it can skip a whole term in one round trip.
-  if (prev_index > last_log_index()) {
+  if (check_index > last_log_index()) {
     const uint64_t conflict = last_log_index() + 1;
     if (verbose) {
       dbg("AE NO gap prev=" + std::to_string(prev_index) + " mine=" +
@@ -633,10 +794,10 @@ Message RaftNode::handle_append_entries(const Message& request, const std::strin
     if (dirty) persist();
     return Message{"AER", {std::to_string(current_term_), "0", std::to_string(conflict)}};
   }
-  if (prev_index >= 1 && term_at(prev_index) != prev_term) {
-    const uint64_t bad_term = term_at(prev_index);
-    uint64_t first = prev_index;
-    while (first > 1 && term_at(first - 1) == bad_term) --first;
+  if (check_index >= 1 && term_at(check_index) != check_term) {
+    const uint64_t bad_term = term_at(check_index);
+    uint64_t first = check_index;
+    while (first > snapshot_index_ + 1 && term_at(first - 1) == bad_term) --first;
     if (verbose) {
       dbg("AE NO term-mismatch i" + std::to_string(prev_index) + " mine=t" +
               std::to_string(bad_term) + " want=t" + std::to_string(prev_term) +
@@ -651,16 +812,20 @@ Message RaftNode::handle_append_entries(const Message& request, const std::strin
     if (has_index(entry.index)) {
       if (term_at(entry.index) == entry.term) continue;
       entrylog::truncated(entry.index, term_at(entry.index));
-      log_.resize(entry.index - 1);
+      log_.resize(entry.index - snapshot_index_ - 1);
     }
     log_.push_back(entry);
     entrylog::appended(entry.index, entry.term, entry.command);
     dirty = true;
   }
 
-  if (leader_commit > commit_index_) {
+  // Only entries this message proved to match the leader may be committed. Our
+  // log can still hold stale entries past them that a later message will
+  // overwrite, so the bound is the last entry received, not the end of our log.
+  const uint64_t last_new_entry = entries.empty() ? check_index : entries.back().index;
+  if (leader_commit > commit_index_ && last_new_entry > commit_index_) {
     const uint64_t previous = commit_index_;
-    commit_index_ = std::min(leader_commit, last_log_index());
+    commit_index_ = std::min(leader_commit, last_new_entry);
     if (debug::at(debug::kOn) && commit_index_ != previous) {
       dbg("COMMIT " + std::to_string(previous) + "->" + std::to_string(commit_index_) +
           " (leader lc=" + std::to_string(leader_commit) + ")");
@@ -673,6 +838,60 @@ Message RaftNode::handle_append_entries(const Message& request, const std::strin
 
   if (dirty) persist();
   return Message{"AER", {std::to_string(current_term_), "1", "0"}};
+}
+
+Message RaftNode::handle_install_snapshot(const Message& request, const std::string& peer) {
+  const uint64_t term = request.unum(0);
+  const int64_t leader = request.num(1);
+  const uint64_t snap_index = request.unum(2);
+  const uint64_t snap_term = request.unum(3);
+
+  std::lock_guard<std::mutex> guard(mutex_);
+  if (debug::at(debug::kOn)) {
+    dbg("RECV IS<-n" + std::to_string(leader) + " (" + peer + ") t" + std::to_string(term) +
+        " snap=" + std::to_string(snap_term) + "/" + std::to_string(snap_index));
+  }
+  if (term < current_term_) return Message{"ISR", {std::to_string(current_term_), "0"}};
+
+  if (term > current_term_) {
+    become_follower(term, "leader has newer term");
+    persist();
+  }
+  role_ = Role::Follower;
+  leader_id_ = leader;
+  last_heard_ = Clock::now();
+  election_timeout_ = random_election_timeout();
+
+  // Already have everything the snapshot covers, and committed at that.
+  if (snap_index <= commit_index_) return Message{"ISR", {std::to_string(current_term_), "1"}};
+
+  Snapshot snapshot{snap_index, snap_term, ""};
+  if (!from_hex(request.at(4), snapshot.data) || !state_machine_->restore(snapshot.data) ||
+      !storage_->save_snapshot(snapshot)) {
+    return Message{"ISR", {std::to_string(current_term_), "0"}};
+  }
+
+  // Keep any entries past the snapshot if our log agrees with it there;
+  // otherwise the whole log is superseded.
+  if (has_index(snap_index) && term_at(snap_index) == snap_term) {
+    log_.erase(log_.begin(), log_.begin() + static_cast<std::ptrdiff_t>(snap_index - snapshot_index_));
+  } else {
+    log_.clear();
+  }
+  snapshot_index_ = snap_index;
+  snapshot_term_ = snap_term;
+  snapshot_data_ = std::move(snapshot.data);
+  commit_index_ = snap_index;
+  last_applied_ = snap_index;
+  ++snapshots_installed_;
+  persist();
+  entrylog::write("INSTALL", snap_index, snap_term,
+                  "snapshot from leader n" + std::to_string(leader) + " replaced the log up to here");
+  if (debug::at(debug::kOn)) {
+    dbg("INSTALLED snapshot i" + std::to_string(snap_index) + " t" + std::to_string(snap_term) +
+        ", log keeps " + std::to_string(log_.size()));
+  }
+  return Message{"ISR", {std::to_string(current_term_), "1"}};
 }
 
 Message RaftNode::handle_client(const Message& request, const std::string& peer) {
@@ -709,6 +928,7 @@ Message RaftNode::handle_message(const Message& request, const std::string& peer
 
   if (request.type == kMsgRequestVote) return handle_request_vote(request, peer);
   if (request.type == kMsgAppendEntries) return handle_append_entries(request, peer);
+  if (request.type == kMsgInstallSnapshot) return handle_install_snapshot(request, peer);
   if (request.type == kMsgClient) return handle_client(request, peer);
   if (request.type == kMsgStatus) return Message{"STATUSR", {status_json()}};
   return Message{"ERR", {"unknown message type"}};
@@ -724,10 +944,16 @@ NodeStatus RaftNode::status() const {
   s.last_applied = last_applied_;
   s.log_size = last_log_index();
   s.last_log_term = term_at(last_log_index());
+  s.snapshot_index = snapshot_index_;
+  s.log_entries = log_.size();
+  s.snapshots_taken = snapshots_taken_;
+  s.snapshots_sent = snapshots_sent_;
+  s.snapshots_installed = snapshots_installed_;
   s.voted_for = voted_for_;
   s.leader_id = leader_id_;
   s.alive = alive_.load();
   s.keys = state_machine_->size();
+  s.state_digest = fnv1a(state_machine_->serialize());
   s.last_command = last_command_;
   s.uptime_ms = static_cast<uint64_t>(
       std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - started_at_).count());
@@ -751,8 +977,12 @@ std::string RaftNode::status_json() const {
       << "\"node_id\":" << s.node_id << ",\"role\":\"" << json_escape(role_name(s.role)) << "\""
       << ",\"term\":" << s.term << ",\"commit_index\":" << s.commit_index
       << ",\"last_applied\":" << s.last_applied << ",\"log_size\":" << s.log_size
-      << ",\"last_log_term\":" << s.last_log_term << ",\"voted_for\":" << s.voted_for
+      << ",\"last_log_term\":" << s.last_log_term << ",\"snapshot_index\":" << s.snapshot_index
+      << ",\"log_entries\":" << s.log_entries << ",\"snapshots_taken\":" << s.snapshots_taken
+      << ",\"snapshots_sent\":" << s.snapshots_sent
+      << ",\"snapshots_installed\":" << s.snapshots_installed << ",\"voted_for\":" << s.voted_for
       << ",\"leader_id\":" << s.leader_id << ",\"keys\":" << s.keys
+      << ",\"state_digest\":\"" << std::hex << s.state_digest << std::dec << "\""
       << ",\"uptime_ms\":" << s.uptime_ms << ",\"is_alive\":" << (s.alive ? "true" : "false")
       << ",\"timing\":\"" << json_escape(timing_.short_summary()) << "\""
       << ",\"last_command\":\"" << json_escape(s.last_command) << "\"" << ",\"peers\":[";

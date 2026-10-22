@@ -38,10 +38,16 @@ struct NodeStatus {
   uint64_t last_applied = 0;
   uint64_t log_size = 0;
   uint64_t last_log_term = 0;
+  uint64_t snapshot_index = 0;
+  uint64_t log_entries = 0;  // entries held in memory, i.e. after the snapshot
+  uint64_t snapshots_taken = 0;
+  uint64_t snapshots_sent = 0;
+  uint64_t snapshots_installed = 0;
   int64_t voted_for = -1;
   int64_t leader_id = -1;
   bool alive = false;
   size_t keys = 0;
+  uint64_t state_digest = 0;  // hash of the key-value contents at last_applied
   uint64_t uptime_ms = 0;
   std::string last_command;
   std::vector<PeerProgress> peers;
@@ -58,6 +64,7 @@ struct ClientResult {
 // RPC message type tags on the wire.
 constexpr const char* kMsgRequestVote = "RV";
 constexpr const char* kMsgAppendEntries = "AE";
+constexpr const char* kMsgInstallSnapshot = "IS";
 constexpr const char* kMsgClient = "CLIENT";
 constexpr const char* kMsgStatus = "STATUS";
 
@@ -67,8 +74,14 @@ class RaftNode {
            Transport* transport, Timing timing = Timing{});
   ~RaftNode();
 
-  void start();
+  // Loads the snapshot and log from disk and starts the background threads.
+  // Returns false, with the reason in `error`, if the saved state is unusable.
+  bool start(std::string* error = nullptr);
   void stop();
+
+  // Compact the log once this many entries have been applied since the last
+  // snapshot. 0 never compacts. Set before start().
+  void set_snapshot_threshold(uint64_t entries) { snapshot_threshold_ = entries; }
 
   // Entry point for every inbound message; safe to call from many threads.
   // `peer` is the caller's ip:port, used only for debug output.
@@ -93,6 +106,7 @@ class RaftNode {
  private:
   Message handle_request_vote(const Message& request, const std::string& peer);
   Message handle_append_entries(const Message& request, const std::string& peer);
+  Message handle_install_snapshot(const Message& request, const std::string& peer);
   Message handle_client(const Message& request, const std::string& peer);
   void dbg(const std::string& message, debug::Level level = debug::kOn) const;
 
@@ -107,11 +121,16 @@ class RaftNode {
   void maybe_advance_commit();
   void record_commits(uint64_t previous_commit);
   void persist();
+  void take_snapshot();
 
-  uint64_t last_log_index() const { return log_.empty() ? 0 : log_.back().index; }
+  // log_ holds entries snapshot_index_+1 .. last_log_index(); everything up to
+  // snapshot_index_ lives only in the snapshot.
+  uint64_t last_log_index() const { return log_.empty() ? snapshot_index_ : log_.back().index; }
   uint64_t term_at(uint64_t index) const;
-  bool has_index(uint64_t index) const { return index >= 1 && index <= last_log_index(); }
-  const LogEntry& entry_at(uint64_t index) const { return log_[index - 1]; }
+  bool has_index(uint64_t index) const {
+    return index > snapshot_index_ && index <= last_log_index();
+  }
+  const LogEntry& entry_at(uint64_t index) const { return log_[index - snapshot_index_ - 1]; }
   int majority() const { return static_cast<int>(cluster_.size()) / 2 + 1; }
   int reachable_nodes() const;
   bool has_quorum() const { return reachable_nodes() >= majority(); }
@@ -132,6 +151,13 @@ class RaftNode {
   uint64_t current_term_ = 0;
   int64_t voted_for_ = -1;
   std::vector<LogEntry> log_;
+  uint64_t snapshot_index_ = 0;
+  uint64_t snapshot_term_ = 0;
+  std::string snapshot_data_;  // latest snapshot, kept to send to lagging peers
+  uint64_t snapshot_threshold_ = 0;
+  uint64_t snapshots_taken_ = 0;
+  uint64_t snapshots_sent_ = 0;
+  uint64_t snapshots_installed_ = 0;
 
   Role role_ = Role::Follower;
   int64_t leader_id_ = -1;
@@ -142,7 +168,9 @@ class RaftNode {
   // Last time each peer answered anything, used to tell whether this leader
   // still has a majority behind it.
   std::map<int, std::chrono::steady_clock::time_point> last_contact_;
-  std::map<uint64_t, std::string> applied_results_;
+  // Result of each recently applied entry, with the term it was applied in so a
+  // waiting client can tell its own entry from one that replaced it.
+  std::map<uint64_t, std::pair<uint64_t, std::string>> applied_results_;
   std::string last_command_;
   std::chrono::steady_clock::time_point started_at_;
 

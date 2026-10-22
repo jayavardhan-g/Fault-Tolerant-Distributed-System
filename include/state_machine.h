@@ -16,6 +16,11 @@ class StateMachine {
   size_t size() const;
   std::map<std::string, std::string> snapshot() const;
 
+  // Whole-state image for log compaction, and the inverse. restore() replaces
+  // everything, and returns false (leaving the state untouched) on a bad blob.
+  std::string serialize() const;
+  bool restore(const std::string& blob);
+
  private:
   mutable std::mutex mutex_;
   std::map<std::string, std::string> data_;

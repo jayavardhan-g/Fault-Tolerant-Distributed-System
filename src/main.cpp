@@ -220,7 +220,7 @@ void print_usage(const char* program) {
             << "\n           [--debug|--debug-all] [--log <file>|--no-log]"
             << "\n           [--profile lan|wifi|slow] [--heartbeat ms] [--rpc-timeout ms]"
             << "\n           [--election-min ms] [--election-max ms] [--quorum-window ms]"
-            << "\n           [--client-timeout ms]"
+            << "\n           [--client-timeout ms] [--snapshot-every entries]"
             << "\n  " << program << " --client [--config cluster.conf]"
             << "\n\nrun a node, or connect to an existing cluster as a client"
             << "\nuse --profile wifi on a wireless network; all nodes must match\n";
@@ -239,6 +239,7 @@ int main(int argc, char** argv) {
   bool no_log = false;
   std::string profile = "lan";
   Timing timing;
+  long long snapshot_every = 1000;
 
   for (int i = 1; i < argc; ++i) {
     const std::string arg = argv[i];
@@ -278,6 +279,8 @@ int main(int argc, char** argv) {
       timing.quorum_window_ms = std::atoi(argv[++i]);
     } else if (arg == "--client-timeout" && i + 1 < argc) {
       timing.client_timeout_ms = std::atoi(argv[++i]);
+    } else if (arg == "--snapshot-every" && i + 1 < argc) {
+      snapshot_every = std::atoll(argv[++i]);
     } else {
       print_usage(argv[0]);
       return 1;
@@ -334,6 +337,15 @@ int main(int argc, char** argv) {
   StateMachine kv;
   TcpTransport transport(id, cluster);
   RaftNode node(id, cluster, &storage, &kv, &transport, timing);
+  node.set_snapshot_threshold(snapshot_every > 0 ? static_cast<uint64_t>(snapshot_every) : 0);
+
+  // Load the saved state before the port opens, so no inbound RPC can touch
+  // the log before it has been read back from disk.
+  std::string start_error;
+  if (!node.start(&start_error)) {
+    std::cerr << "cannot start: " << start_error << "\n";
+    return 1;
+  }
 
   if (!transport.start([&node](const Message& request, const std::string& peer) {
         return node.handle_message(request, peer);
@@ -349,7 +361,6 @@ int main(int argc, char** argv) {
     return 1;
   }
 
-  node.start();
   std::cout << "node " << id << " listening on " << self->address() << " (telemetry "
             << self->port + 1000 << ")" << (debug_level ? "  [console debug on]" : "") << "\n";
   if (!log_path.empty()) {

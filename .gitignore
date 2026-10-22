@@ -3,3 +3,6 @@ data/
 *.bin
 *.bin.tmp
 __pycache__/
+*.snap
+*.snap.tmp
+results/*.tmp
