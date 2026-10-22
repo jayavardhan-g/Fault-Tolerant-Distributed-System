@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Chaos / integration test for the Raft KV store.
 
-Spins up a local 3-node cluster, measures write throughput, kills the live
-leader, checks that a new leader takes over, and verifies that every
-acknowledged write survived the failover.
+Spins up a local cluster (3 nodes by default), measures write throughput,
+kills the live leader (plus --kill - 1 followers), checks that a new leader takes
+over, and verifies that every acknowledged write survived the failover.
 
     python3 scripts/chaos_test.py
+    python3 scripts/chaos_test.py --nodes 5 --kill 2
 """
 
 import argparse
@@ -22,7 +23,6 @@ import time
 
 FIELD = "\x1f"
 TELEMETRY_OFFSET = 1000
-NODES = [(1, "127.0.0.1", 5001), (2, "127.0.0.1", 5002), (3, "127.0.0.1", 5003)]
 
 
 def log(message):
@@ -149,7 +149,19 @@ def main():
     parser.add_argument("--binary", default="./raftkv")
     parser.add_argument("--writes", type=int, default=100)
     parser.add_argument("--profile", default="lan", help="lan, wifi or slow")
+    parser.add_argument("--nodes", type=int, default=3, help="cluster size")
+    parser.add_argument("--kill", type=int, default=1,
+                        help="nodes to SIGKILL: the leader plus kill-1 followers")
+    parser.add_argument("--base-port", type=int, default=5001)
+    parser.add_argument("--work-dir", default=None,
+                        help="parent folder for the node data (default: system temp)")
+    parser.add_argument("--json", default=None, help="append a one-line JSON result here")
     args = parser.parse_args()
+
+    NODES = [(i, "127.0.0.1", args.base_port + i - 1) for i in range(1, args.nodes + 1)]
+    if not 1 <= args.kill <= (args.nodes - 1) // 2:
+        log(f"--kill must be between 1 and {(args.nodes - 1) // 2} for {args.nodes} nodes")
+        return 1
 
     binary = args.binary
     if not os.path.exists(binary) and os.path.exists(binary + ".exe"):
@@ -158,7 +170,7 @@ def main():
         log(f"binary not found: {args.binary} (build it first)")
         return 1
 
-    work_dir = tempfile.mkdtemp(prefix="raft-chaos-")
+    work_dir = tempfile.mkdtemp(prefix="raft-chaos-", dir=args.work_dir)
     config = os.path.join(work_dir, "cluster.conf")
     with open(config, "w") as handle:
         for nid, host, port in NODES:
@@ -166,6 +178,7 @@ def main():
 
     procs = {}
     failures = []
+    metrics = {"nodes": args.nodes, "kill": args.kill, "writes": args.writes}
     try:
         log(f"starting {len(NODES)} nodes (data dir {work_dir})")
         for nid, _, _ in NODES:
@@ -183,6 +196,7 @@ def main():
             client_command(NODES, f"SET key{i} value{i}")
         elapsed = time.time() - start
         log(f"throughput: {args.writes / elapsed:.1f} writes/sec ({elapsed:.2f}s total)")
+        metrics["writes_per_sec"] = round(args.writes / elapsed, 1)
 
         log("verifying reads before the crash")
         for i in range(0, args.writes, max(1, args.writes // 10)):
@@ -190,17 +204,23 @@ def main():
             if got != f"value{i}":
                 failures.append(f"pre-crash read key{i} = {got!r}")
 
-        log(f"phase 2: SIGKILL the leader (node {leader})")
-        procs[leader].kill()
-        procs[leader].wait()
-        survivors = [n for n in NODES if n[0] != leader]
+        victims = [leader] + [n[0] for n in NODES if n[0] != leader][: args.kill - 1]
+        log(f"phase 2: SIGKILL the leader (node {leader})"
+            + (f" and followers {victims[1:]}" if len(victims) > 1 else ""))
+        killed_at = time.time()
+        for nid in victims:
+            procs[nid].kill()
+            procs[nid].wait()
+        survivors = [n for n in NODES if n[0] not in victims]
 
         new_leader = wait_for_leader(survivors, timeout=15.0)
         if new_leader is None:
             log("FAIL: no new leader after crash")
             failures.append("failover did not produce a leader")
         else:
-            log(f"failover succeeded: node {new_leader} is the new leader")
+            metrics["failover_s"] = round(time.time() - killed_at, 3)
+            log(f"failover succeeded: node {new_leader} is the new leader "
+                f"({metrics['failover_s']:.2f}s after the kill)")
 
         log("phase 3: verifying zero data loss on the survivors")
         for i in range(args.writes):
@@ -215,23 +235,25 @@ def main():
         if client_command(survivors, f"GET key{args.writes}") != f"value{args.writes}":
             failures.append("write to new leader not visible")
 
-        log(f"phase 5: restarting node {leader} and waiting for catch-up")
-        procs[leader] = start_node(binary, leader, config, work_dir, args.profile)
+        log(f"phase 5: restarting node(s) {victims} and waiting for catch-up")
+        for nid in victims:
+            procs[nid] = start_node(binary, nid, config, work_dir, args.profile)
         target_commit = max(
             s["commit_index"] for s in cluster_status(survivors).values() if s
         )
-        deadline = time.time() + 15
-        caught_up = False
-        while time.time() < deadline:
-            status = telemetry(NODES[leader - 1][1], NODES[leader - 1][2])
-            if status and status["commit_index"] >= target_commit:
-                caught_up = True
-                break
-            time.sleep(0.3)
-        if caught_up:
-            log(f"node {leader} caught up to commit index {target_commit}")
-        else:
-            failures.append("restarted node never caught up")
+        for nid in victims:
+            deadline = time.time() + 15
+            caught_up = False
+            while time.time() < deadline:
+                status = telemetry(NODES[nid - 1][1], NODES[nid - 1][2])
+                if status and status["commit_index"] >= target_commit:
+                    caught_up = True
+                    break
+                time.sleep(0.3)
+            if caught_up:
+                log(f"node {nid} caught up to commit index {target_commit}")
+            else:
+                failures.append(f"restarted node {nid} never caught up")
 
         log("phase 6: checking every node converged on the same log")
         time.sleep(1.5)
@@ -246,6 +268,8 @@ def main():
             failures.append(f"terms diverged: {sorted(terms)}")
 
         print()
+        metrics["pass"] = not failures
+        metrics["failures"] = failures[:20]
         if failures:
             log(f"RESULT: FAIL ({len(failures)} problems)")
             for problem in failures[:20]:
@@ -256,6 +280,10 @@ def main():
     finally:
         stop_all(procs)
         shutil.rmtree(work_dir, ignore_errors=True)
+        if args.json:
+            metrics.setdefault("pass", False)
+            with open(args.json, "a") as handle:
+                handle.write(json.dumps(metrics) + "\n")
 
 
 if __name__ == "__main__":
